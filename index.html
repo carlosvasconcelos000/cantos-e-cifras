@@ -466,7 +466,9 @@
     <form id="prompt-form">
       <label class="dialog-field" for="prompt-response">2. Colar a resposta da IA</label>
       <textarea id="prompt-response" rows="5" spellcheck="false" aria-describedby="prompt-response-help"></textarea>
-      <p class="form-help" id="prompt-response-help">Cole o bloco inteiro. Confira o evento e a ordem antes de criar.</p>
+      <p class="form-help" id="prompt-response-help">Cole o bloco inteiro ou abra um arquivo JSON do evento.</p>
+      <button class="button" id="open-prompt-file" type="button">Abrir arquivo JSON</button>
+      <input id="prompt-file" type="file" accept=".json,.txt,application/json,text/plain" hidden>
       <p class="form-error" id="prompt-error" role="alert" hidden></p>
       <section class="prompt-review" id="prompt-review" aria-labelledby="prompt-event-name" hidden>
         <h3 id="prompt-event-name"></h3>
@@ -2344,6 +2346,28 @@ function preparePromptImport() {
   $('copy-import-prompt').addEventListener('click', copyEventPrompt)
   $('cancel-prompt').addEventListener('click', () => $('prompt-dialog').close())
   $('prompt-response').addEventListener('input', clearPromptReview)
+  const fileInput = $('prompt-file')
+  const openFile = $('open-prompt-file')
+  openFile.addEventListener('click', () => fileInput.click())
+  fileInput.addEventListener('change', async () => {
+    const file = fileInput.files[0]
+    fileInput.value = ''
+    if (!file) return
+    openFile.disabled = true
+    try {
+      const content = await file.text()
+      if (!$('prompt-dialog').open) return
+      $('prompt-response').value = content
+      $('prompt-form').requestSubmit($('review-prompt'))
+    } catch {
+      if (!$('prompt-dialog').open) return
+      clearPromptReview()
+      $('prompt-error').textContent = 'Não consegui ler este arquivo. Selecione o JSON do evento ou cole o texto completo.'
+      $('prompt-error').hidden = false
+    } finally {
+      openFile.disabled = false
+    }
+  })
   $('prompt-form').addEventListener('submit', reviewPromptImport)
   $('create-prompt-event').addEventListener('click', commitPromptImport)
 }
