@@ -111,6 +111,7 @@
     .score-settings[open] summary::after{transform:rotate(225deg);margin:3px 2px 0}
     .score-settings-body{display:flex;flex-wrap:wrap;align-items:end;gap:10px 16px;margin-top:7px;padding:10px 0 4px;border-top:1px solid var(--line)}
     .score-settings-body :is(.button,select){min-height:44px}
+    .lyrics-only :is(.chord-settings,.list-key){display:none}
     .control-label{display:block;margin-bottom:4px;font-size:.73rem;font-weight:700;color:var(--muted)}
     .control-inline{display:flex;gap:4px;align-items:center}
     .button,select{min-height:39px;border:1px solid var(--field-border);border-radius:9px;background:var(--field);padding:6px 10px;font-size:.86rem;font-weight:650}
@@ -141,6 +142,7 @@
     .stanza+.stanza{margin-top:23px}
     .stanza h2{margin:0 0 8px;color:var(--score-ink);font-size:.72rem;font-weight:750;letter-spacing:.065em;text-transform:uppercase}
     .stanza.refrain h2{color:var(--chord)}
+    .lyrics-only .stanza.refrain h2{color:var(--score-ink)}
     .line{display:flex;align-items:start;gap:6px;margin:1px 0;min-width:0}
     .lyric{color:var(--score-ink);display:flex;align-items:end;flex-wrap:wrap;min-width:0;column-gap:0;row-gap:2px;font:calc(var(--unit) * var(--score-scale,1))/1.34 var(--score-font)}
     .word{display:inline-flex;align-items:end;flex-wrap:wrap;max-width:100%}
@@ -254,6 +256,9 @@
       .control-inline button{min-width:38px;padding:4px 5px}
       .sounding{order:4;width:100%;margin:0}
       .score-settings-body{gap:8px 10px}
+      .quick-tools{gap:4px}
+      .quick-tools .button,.score-settings summary{padding-inline:7px}
+      .score-settings summary::after{display:none}
       .font-tools .button{min-width:39px}
       #font-size{min-width:37px}
       #auto-scroll{min-width:57px;padding-inline:6px}
@@ -261,6 +266,9 @@
       .pager .destination{display:none}
       #song-dialog .dialog-field{margin:7px 0}
       #song-dialog .dialog-divider{margin:10px 0}
+    }
+    @media(max-width:315px){
+      .quick-tools{position:static;flex-wrap:wrap;margin-bottom:6px}
     }
     body.focus-mode{background:var(--score-background);touch-action:manipulation}
     .focus-mode .masthead,.focus-mode .repertoire,
@@ -321,13 +329,14 @@
         <div class="controls" id="score-controls" aria-label="Controles da cifra">
           <div class="quick-tools">
             <button class="button" id="auto-scroll" type="button" aria-pressed="false" title="Rolagem automática">Rolar</button>
-            <button class="button" id="focus-toggle" type="button" title="Mostra só a cifra. Toque duas vezes na tela para sair.">Foco</button>
+            <button class="button" id="focus-toggle" type="button" title="Toque duas vezes na tela para sair do modo Foco.">Foco</button>
+            <button class="button" id="lyrics-toggle" type="button" aria-pressed="false" aria-controls="score">Só letra</button>
           </div>
           <p id="scroll-status" class="sr-only" role="status"></p>
           <details class="score-settings" id="score-settings">
-            <summary class="button">Ajustes da cifra</summary>
+            <summary class="button">Ajustes</summary>
             <div class="score-settings-body">
-              <div>
+              <div class="chord-settings">
                 <label class="control-label" id="key-label" for="key">Tom</label>
                 <div class="control-inline">
                   <button class="button" id="down" type="button" title="Baixar um semitom" aria-label="Baixar um semitom">−</button>
@@ -335,7 +344,7 @@
                   <button class="button" id="up" type="button" title="Subir um semitom" aria-label="Subir um semitom">+</button>
                 </div>
               </div>
-              <div><label class="control-label" for="capo">Capotraste</label><select id="capo"></select></div>
+              <div class="chord-settings"><label class="control-label" for="capo">Capotraste</label><select id="capo"></select></div>
               <div>
                 <label class="control-label" for="scroll-speed">Velocidade</label>
                 <select id="scroll-speed" aria-label="Velocidade da rolagem automática"></select>
@@ -348,7 +357,7 @@
                   <button class="button" id="font-up" type="button" aria-label="Aumentar o texto da cifra">A+</button>
                 </div>
               </div>
-              <p class="sounding" id="sounding" hidden></p>
+              <p class="sounding chord-settings" id="sounding" hidden></p>
               <button class="button" id="edit-toggle" type="button" aria-pressed="false">Editar acordes</button>
             </div>
           </details>
@@ -731,9 +740,12 @@ const originalHtml = '<!doctype html>\n' + document.documentElement.outerHTML.re
 )
 const snapshot = JSON.parse($('snapshot').textContent)
 const storageKey = 'cantos-missa/' + snapshot.id
+const lyricsPreferenceKey = 'cantos-missa/so-letra'
 const mod = n => ((n % 12) + 12) % 12
 let persisted = null
 let storageAvailable = true
+let lyricsOnly = false
+try { lyricsOnly = localStorage.getItem(lyricsPreferenceKey) === 'true' } catch {}
 if (lanSession.role === 'standalone') {
   try {
     persisted = JSON.parse(localStorage.getItem(storageKey) || 'null')
@@ -1194,7 +1206,9 @@ function drawLyrics(text, chords, interactive) {
   return lyrics
 }
 
-function drawLine(line, opts) {
+function drawLine(line, opts, onlyLyrics) {
+  const {lyrics, chords} = arrangementFor(line, opts)
+  if (onlyLyrics && !lyrics.trim()) return null
   const element = make('div', 'line')
   element.dataset.line = line.id
   const interactive = canEditScore()
@@ -1203,8 +1217,7 @@ function drawLine(line, opts) {
     edit.setAttribute('aria-label', line.lyrics.trim() ? 'Editar linha “' + line.lyrics + '”' : 'Editar linha de acordes')
     element.append(edit)
   }
-  const {lyrics, chords} = arrangementFor(line, opts)
-  const visibleChords = chords.map(chord => ({...chord, label:shownChord(chord, opts)}))
+  const visibleChords = onlyLyrics ? [] : chords.map(chord => ({...chord, label:shownChord(chord, opts)}))
   element.append(drawLyrics(lyrics, visibleChords, interactive))
   return element
 }
@@ -1212,13 +1225,24 @@ function drawLine(line, opts) {
 function drawScore() {
   const opts = settings()
   const score = $('score')
+  const onlyLyrics = lyricsOnly && !canEditScore()
+  document.body.classList.toggle('lyrics-only', onlyLyrics)
+  $('lyrics-toggle').setAttribute('aria-pressed', String(onlyLyrics))
+  $('lyrics-toggle').disabled = editing
   score.classList.toggle('editing', canEditScore())
   score.replaceChildren()
   for (const part of currentSong().parts) {
     const stanza = make('section', /^(Refrão|Resposta)/.test(part.title) ? 'stanza refrain' : 'stanza')
-    if (part.title) stanza.append(make('h2', '', part.title))
-    for (const line of part.lines) stanza.append(drawLine(line, opts))
+    for (const line of part.lines) {
+      const rendered = drawLine(line, opts, onlyLyrics)
+      if (rendered) stanza.append(rendered)
+    }
+    if (onlyLyrics && !stanza.hasChildNodes()) continue
+    if (part.title) stanza.prepend(make('h2', '', part.title))
     score.append(stanza)
+  }
+  if (onlyLyrics && currentSong().parts.length && !score.hasChildNodes()) {
+    score.append(make('p', 'form-help', 'A letra deste canto ainda não foi incluída.'))
   }
   $('edit-tip').hidden = !canEditScore()
   $('edit-toggle').setAttribute('aria-pressed', String(editing))
@@ -1332,6 +1356,13 @@ $('previous').addEventListener('click', () => navigate((activeEvent()?.index ?? 
 $('next').addEventListener('click', () => navigate((activeEvent()?.index ?? 0) + 1))
 $('auto-scroll').addEventListener('click', toggleScroll)
 $('focus-toggle').addEventListener('click', enterFocus)
+$('lyrics-toggle').addEventListener('click', () => {
+  const anchor = readingAnchor()
+  lyricsOnly = !lyricsOnly
+  try { localStorage.setItem(lyricsPreferenceKey, String(lyricsOnly)) } catch {}
+  drawScore()
+  keepReadingAnchor(anchor, Math.max(0, $('score-controls').getBoundingClientRect().bottom))
+})
 $('scroll-speed').addEventListener('change', () => {
   state.scrollSpeed = Number($('scroll-speed').value)
   storeState()
