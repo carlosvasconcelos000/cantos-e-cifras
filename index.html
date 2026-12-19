@@ -1,0 +1,2881 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#edf3f4">
+  <title>Cantos e cifras</title>
+  <style>
+    :root{
+      color-scheme:light;
+      --bg:#edf3f4;--paper:#fff;--panel-subtle:#f4f8f8;--ink:#18282e;--muted:#50636b;
+      --line:#d2dfe2;--field-border:#b9cdd0;--field:#fff;
+      --accent:#125d5d;--accent-over:#0d4949;--on-accent:#fff;--soft:#e5f1f0;
+      --heading:#142c32;--focus:#217e7b;--pager:#f7fbfb;--overlay:#102c3a88;
+      --danger:#9e2839;--danger-soft:#fff0f1;--danger-fill:#a02d3f;
+      --shadow:0 2px 7px #1737410c,0 12px 24px #17374108;
+      --score-ink:#18282e;--chord:#125d5d;--unit:20px;
+      font-family:system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg)
+    }
+    :root[data-theme="escuro"]{
+      color-scheme:dark;
+      --bg:#0e161b;--paper:#172329;--panel-subtle:#1b2c33;--ink:#edf4f4;--muted:#b1c3cc;
+      --line:#324851;--field-border:#48626c;--field:#182930;
+      --accent:#8cddcc;--accent-over:#b3ecdf;--on-accent:#10252a;--soft:#233f43;
+      --heading:#f2f8f8;--focus:#8cddcc;--pager:#142027;--overlay:#080d11bc;
+      --danger:#ffacb9;--danger-soft:#452b37;--danger-fill:#a9364b;
+      --shadow:0 2px 7px #0004,0 12px 24px #0002;
+      --score-ink:#edf4f4;--chord:#90e4cf
+    }
+    :root[data-palette="ambar"]{--score-ink:#382817;--chord:#8b410e}
+    :root[data-palette="azul"]{--score-ink:#1e3052;--chord:#254da5}
+    :root[data-palette="verde"]{--score-ink:#233527;--chord:#19683c}
+    :root[data-theme="escuro"][data-palette="ambar"]{--score-ink:#f8ede0;--chord:#ffc47a}
+    :root[data-theme="escuro"][data-palette="azul"]{--score-ink:#e4edff;--chord:#9bc3ff}
+    :root[data-theme="escuro"][data-palette="verde"]{--score-ink:#e2f4e7;--chord:#8edeb0}
+    *,*::before,*::after{box-sizing:border-box}
+    body{margin:0}
+    button,select,input,textarea{font:inherit;color:inherit}
+    button,select{cursor:pointer}
+    button:disabled{cursor:default;opacity:.43}
+    button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+    a{color:var(--accent);text-underline-offset:3px}
+    [hidden]{display:none!important}
+    .shell{width:min(1220px,100% - 48px);margin:auto}
+    .masthead{background:var(--paper);color:var(--heading);border-bottom:1px solid var(--line);padding:17px 0}
+    .masthead .shell{display:flex;align-items:center;justify-content:space-between;gap:15px}
+    .masthead p{margin:0;color:var(--muted);font-size:.81rem}
+    .masthead strong{display:block;margin-bottom:3px;font-size:1.37rem;font-weight:780;letter-spacing:-.045em}
+    .masthead .button{border-color:var(--line);background:var(--panel-subtle);color:var(--ink)}
+    .masthead-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+    .lan-viewer .event-actions,.lan-viewer #export,.lan-viewer #edit-toggle,
+    .lan-viewer #complete-lyrics,.lan-viewer #complete-chart,.lan-viewer #empty-add-song{display:none}
+    .layout{display:grid;grid-template-columns:248px minmax(0,1fr);align-items:start;gap:21px;padding-top:22px;padding-bottom:105px}
+    .event-bar{grid-column:1/-1;display:flex;gap:14px;align-items:end;padding:13px 16px}
+    .event-choice{flex:1;min-width:0}
+    .event-choice select{width:100%;text-overflow:ellipsis}
+    .event-actions{display:flex;gap:6px;flex-wrap:wrap}
+    .layout:has(#repertoire-panel[hidden]) .event-body{grid-column:1/-1}
+    .empty-event{padding:20px 26px}
+    .empty-event h2{margin:0 0 7px;font-size:1.35rem;font-weight:760;letter-spacing:-.025em}
+    .empty-event p,.score-placeholder p{margin:0 0 12px;font-size:.89rem;color:var(--muted)}
+    .panel{border:1px solid var(--line);border-radius:17px;background:var(--paper);box-shadow:var(--shadow);min-width:0}
+    .repertoire{position:sticky;top:20px;max-height:calc(100vh - 109px);overflow:auto;padding:15px 10px}
+    .repertoire h2{margin:2px 10px 10px;font-size:.79rem;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+    .repertoire ol{list-style:none;margin:0;padding:0}
+    .repertoire button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:center;border:0;background:transparent;text-align:left;width:100%;border-radius:9px;padding:9px 9px;color:var(--ink)}
+    .repertoire button:hover{background:var(--panel-subtle)}
+    .repertoire button[aria-current=true]{background:var(--soft);color:var(--accent);box-shadow:inset 3px 0 var(--accent)}
+    .repertoire strong{display:block;font-size:.82rem}
+    .repertoire small{display:block;margin-top:2px;color:var(--muted);font-size:.72rem;line-height:1.3}
+    .repertoire .list-key{color:inherit;font-size:.76rem;font-weight:700}
+    .mobile-select{display:none}
+    .score-head{padding:26px 30px 21px;border-bottom:1px solid var(--line);background:linear-gradient(125deg,var(--panel-subtle),var(--paper));border-radius:16px 16px 0 0}
+    .moment{color:var(--accent);font-size:.77rem;font-weight:750;text-transform:uppercase;letter-spacing:.09em;margin:0 0 8px}
+    h1{margin:0;color:var(--heading);font-size:clamp(1.8rem,3.1vw,2.8rem);font-weight:770;line-height:1.11;letter-spacing:-.045em;overflow-wrap:anywhere}
+    .credit{margin:8px 0 0;font-size:.88rem;color:var(--muted)}
+    .score-credits{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:.88rem}
+    .score-credits .credit{margin:0}
+    .score-credits .button{min-height:32px;padding:3px 8px}
+    .controls{position:sticky;top:0;z-index:2;background:var(--paper);border-bottom:1px solid var(--line);padding:11px 30px;display:flex;gap:12px 18px;align-items:end;flex-wrap:wrap}
+    .control-label{display:block;margin-bottom:4px;font-size:.73rem;font-weight:700;color:var(--muted)}
+    .control-inline{display:flex;gap:4px;align-items:center}
+    .button,select{min-height:39px;border:1px solid var(--field-border);border-radius:9px;background:var(--field);padding:6px 10px;font-size:.86rem;font-weight:650}
+    .button:hover:not(:disabled){background:var(--soft)}
+    .control-inline button{min-width:39px;font-size:1.06rem}
+    #key{min-width:88px}
+    #capo{min-width:64px}
+    .sounding{align-self:end;margin:0 0 9px;font-size:.8rem;color:var(--muted)}
+    .sounding strong{color:var(--accent)}
+    .score-actions{display:flex;gap:5px;flex-wrap:wrap;margin-left:auto}
+    #focus-toggle{white-space:nowrap}
+    .practice{order:5;flex:1 0 100%;display:flex;justify-content:space-between;gap:7px 16px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:8px}
+    .scroll-tools,.font-tools{display:flex;align-items:center;gap:4px}
+    #auto-scroll{min-width:64px}
+    #scroll-speed{padding-inline:6px;font-variant-numeric:tabular-nums}
+    .font-tools .button{min-width:37px;padding-inline:6px}
+    #font-size{min-width:44px;text-align:center;font-size:.79rem;font-variant-numeric:tabular-nums}
+    .button.primary,.button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+    .button.primary:hover,.button[aria-pressed=true]:hover{background:var(--accent-over)}
+    .score-body{padding:24px 30px 30px}
+    .edit-tip{margin:0 0 23px;padding:10px 12px;border-radius:8px;background:var(--soft);font-size:.85rem}
+    .stanza+.stanza{margin-top:23px}
+    .stanza h2{margin:0 0 8px;color:var(--muted);font-size:.72rem;font-weight:750;letter-spacing:.065em;text-transform:uppercase}
+    .stanza.refrain h2{color:var(--accent)}
+    .line{display:flex;align-items:start;gap:6px;margin:1px 0;min-width:0}
+    .lyric{color:var(--score-ink);display:flex;align-items:end;flex-wrap:wrap;min-width:0;column-gap:0;row-gap:2px;font-size:calc(var(--unit) * var(--score-scale,1));line-height:1.34}
+    .word{display:inline-flex;align-items:end;flex-wrap:wrap;max-width:100%}
+    .pair{display:inline-grid;grid-template-columns:minmax(0,max-content);grid-template-rows:minmax(1.07em,auto) auto;align-items:end;justify-items:start;max-width:100%}
+    .pair.space-gap{grid-template-columns:minmax(0,max-content) max-content}
+    .pair.space-gap .letters{grid-column:2}
+    .lyric:not(.has-chord) .pair{grid-template-rows:0 auto}
+    .editing .lyric:not(.has-chord) .pair{grid-template-rows:.38em auto}
+    .letters{grid-row:2;min-height:1.34em;white-space:pre}
+    .editing .letters{cursor:crosshair}
+    .editing .letter:hover{background:var(--soft)}
+    .chords{grid-row:1;display:flex;align-items:center;flex-wrap:wrap;gap:.20em;font:750 .79em/1.02 ui-monospace,Consolas,monospace;color:var(--chord);padding-right:.19em}
+    .chord{font:inherit;color:inherit;border:0;background:none;padding:1px 0;white-space:nowrap;text-align:left}
+    button.chord{padding:2px 3px;border-radius:4px;background:var(--panel-subtle)}
+    button.chord:hover{background:var(--soft)}
+    .line-edit{flex:none;width:32px;height:32px;border:1px solid var(--line);border-radius:7px;background:var(--panel-subtle);color:var(--accent);padding:0;font-size:1.05rem}
+    .line-edit:hover{background:var(--soft)}
+    .sources{border-top:1px solid var(--line);padding:15px 30px 18px;font-size:.84rem;color:var(--muted)}
+    .sources p{margin:0 0 7px}
+    .sources a+a{margin-left:12px}
+    .offline-note{color:var(--muted);font-size:.78rem;margin:11px 3px 0}
+    .pager{position:fixed;z-index:4;bottom:0;left:0;right:0;background:var(--pager);color:var(--ink);padding:8px 0 max(8px, env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+    .pager .shell{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+    .pager button{min-height:45px;display:flex;align-items:center;gap:9px;background:var(--paper);color:inherit;border:1px solid var(--field-border);border-radius:9px;padding:4px 12px;text-align:left}
+    .pager button:hover:not(:disabled){background:var(--soft)}
+    .pager button:last-child{justify-self:end;text-align:right}
+    .pager .arrow{font-size:1.43rem}
+    .pager .dir{display:block;font-weight:650;font-size:.83rem}
+    .pager .destination{display:block;font-size:.73rem;color:var(--muted)}
+    #counter{font:750 .85rem ui-monospace,monospace;color:var(--accent);text-align:center}
+    dialog{width:min(620px,100% - 24px);max-height:calc(100dvh - 24px);padding:clamp(12px,4vw,20px);border:1px solid var(--line);border-radius:15px;color:var(--ink);background:var(--paper);box-shadow:0 16px 60px #07141c44}
+    dialog::backdrop{background:var(--overlay)}
+    dialog h2{margin:0 0 13px;font-size:1.35rem;font-weight:760;letter-spacing:-.025em}
+    dialog label{font-weight:700;font-size:.83rem}
+    .line-preview{padding:10px;background:var(--soft);border-radius:8px;min-height:46px}
+    .line-entry{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:space-between;align-items:center;margin:12px 0 6px}
+    dialog textarea{display:block;width:100%;font:1rem/1.5 ui-monospace,monospace;border-radius:8px;border:1px solid var(--field-border);padding:9px;background:var(--field);resize:vertical}
+    .dialog-field{display:grid;gap:5px;margin:10px 0;min-width:0}
+    .dialog-field input{width:100%;min-height:39px;border:1px solid var(--field-border);border-radius:8px;padding:7px 9px;background:var(--field)}
+    .dialog-options{display:grid;grid-template-columns:minmax(0,1fr) 7em;gap:10px;align-items:end}
+    .dialog-options select{width:100%;min-width:0}
+    .link-input,.catalog-input{display:flex;gap:6px}
+    .link-input input,.catalog-input select{min-width:0;flex:1}
+    .dialog-divider{border:0;border-top:1px solid var(--line);margin:16px 0}
+    #song-form .form-actions{position:sticky;bottom:0;background:var(--paper);padding-top:8px}
+    #prompt-dialog .form-actions{position:sticky;bottom:0;background:var(--paper);padding-top:8px}
+    .prompt-copy{margin-bottom:16px}
+    .prompt-copy summary{font-weight:700;font-size:.88rem;cursor:pointer}
+    .prompt-copy textarea{margin-top:8px;background:var(--panel-subtle)}
+    .prompt-review{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+    .prompt-review h3{margin:0;font-size:1rem;overflow-wrap:anywhere}
+    .prompt-review ol{margin:7px 0 0;padding-left:24px}
+    .prompt-review li{padding:5px 0;overflow-wrap:anywhere}
+    .prompt-review small{display:block;color:var(--muted)}
+    .song-manager{list-style:none;padding:0;margin:0}
+    .song-manager li{display:flex;justify-content:space-between;align-items:center;gap:6px 12px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}
+    .song-manager .event-actions button{min-height:36px}
+    .managed-event-info{min-width:0;overflow-wrap:anywhere}
+    .managed-event-info small{display:block;color:var(--muted)}
+    .button.danger{color:var(--danger);border-color:var(--field-border)}
+    .button.danger:hover:not(:disabled){background:var(--danger-soft)}
+    .button.danger.primary{color:#fff;background:var(--danger-fill);border-color:var(--danger-fill)}
+    .button.danger.primary:hover{background:var(--danger-fill);filter:brightness(1.08)}
+    #delete-event-message{overflow-wrap:anywhere}
+    .form-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end;margin-top:15px}
+    .form-help,.form-error{margin:6px 0 0;color:var(--muted);font-size:.78rem}
+    .form-error{color:var(--danger)}
+    #appearance-dialog{width:min(430px,100% - 24px)}
+    .themes{display:flex;gap:6px}
+    .themes .button{flex:1}
+    .palette-preview{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:13px 15px;margin-top:14px}
+    .palette-preview strong{display:block;font:750 .88rem ui-monospace,monospace;color:var(--chord)}
+    .palette-preview span{display:block;font-size:1.18rem;color:var(--score-ink);margin-top:4px}
+    .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+    @media(max-width:770px){
+      .shell{width:calc(100% - 28px)}
+      .layout{grid-template-columns:1fr;gap:10px;padding-top:12px;padding-bottom:88px}
+      .event-bar{flex-wrap:wrap;gap:8px}
+      .event-choice{flex-basis:100%}
+      .repertoire{display:none}
+      .mobile-select{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+      .mobile-select select{min-width:0;flex:1;width:100%}
+      .mobile-select label{font-weight:700;font-size:.8rem;color:var(--muted)}
+      .masthead{padding:13px 0}
+      .masthead strong{font-size:1.18rem}
+      .masthead p{font-size:.72rem}
+      .masthead .button{font-size:.75rem;padding:5px 7px}
+      .score-head{padding:17px 15px 13px}
+      .controls{padding:8px 12px;gap:8px 10px}
+      .score-body{padding:16px 14px 20px}
+      .sources{padding:12px 14px}
+      .pager .shell{gap:5px}
+    }
+    @media(max-width:420px){
+      :root{--unit:18px}
+      #key{min-width:60px;padding-left:6px;padding-right:4px}
+      #capo{min-width:52px;padding-left:6px;padding-right:4px}
+      .control-inline button{min-width:28px;padding:4px 5px}
+      .score-actions .button{font-size:.74rem;padding:5px 7px}
+      .sounding{order:4;width:100%;margin:0}
+      .practice{gap:7px;padding-top:6px}
+      .practice .button,.practice select{min-height:36px;font-size:.75rem}
+      .font-tools .button{min-width:33px}
+      #font-size{min-width:37px}
+      #auto-scroll{min-width:57px;padding-inline:6px}
+      .pager button{padding:3px 8px;gap:5px}
+      .pager .destination{display:none}
+      #song-dialog .dialog-field{margin:7px 0}
+      #song-dialog .dialog-divider{margin:10px 0}
+    }
+    body.focus-mode{background:var(--paper);touch-action:manipulation}
+    .focus-mode .masthead,.focus-mode .event-bar,.focus-mode .repertoire,.focus-mode .mobile-select,
+    .focus-mode .score-head,.focus-mode .controls,.focus-mode .sources,
+    .focus-mode .offline-note,.focus-mode .pager{display:none}
+    .focus-mode .layout{display:block;width:min(900px,100%);padding:0}
+    .focus-mode .panel{border:0;border-radius:0;box-shadow:none}
+    .focus-mode .score-body{padding:max(14px,env(safe-area-inset-top)) clamp(14px,4vw,32px) max(28px,env(safe-area-inset-bottom))}
+    .focus-mode #score:focus{outline:none}
+  
+    #cloud-gate form {display:grid;gap:12px}
+    .cloud-actions {display:flex;gap:8px;flex-wrap:wrap}
+    #cloud-link {width:100%}
+    #cloud-share-dialog p,#cloud-gate p {margin:12px 0}
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell">
+      <div><strong>Cantos e cifras</strong><p id="lan-status" role="status" hidden></p></div>
+      <div class="masthead-actions">
+        <button class="button" id="appearance-open" type="button">Aparência</button>
+        <button class="button" id="lan-share" type="button" hidden>Compartilhar na rede</button>
+        <span class="cloud-actions" id="cloud-tools" hidden>
+          <button class="button" id="cloud-share" type="button">Compartilhar online</button>
+          <button class="button" id="cloud-restore" type="button" onclick="document.getElementById('cloud-restore-dialog').showModal()">Importar backup</button>
+          <button class="button" id="cloud-signout" type="button">Sair</button>
+        </span>
+        <button class="button" id="export" type="button">Baixar com alterações</button>
+      </div>
+    </div>
+  </header>
+  <main class="shell layout">
+    <section class="panel event-bar" aria-label="Eventos">
+      <div class="event-choice">
+        <label class="control-label" for="event-select">Evento</label>
+        <select id="event-select"></select>
+      </div>
+      <div class="event-actions">
+        <button class="button" id="new-event" type="button">Novo evento</button>
+        <button class="button" id="manage-events" type="button">Gerenciar eventos</button>
+        <button class="button" id="manage-event" type="button">Organizar músicas</button>
+        <button class="button" id="prompt-import" type="button">Incluir via prompt</button>
+        <button class="button primary" id="add-song" type="button">+ Música</button>
+      </div>
+    </section>
+    <nav class="panel repertoire" id="repertoire-panel" aria-labelledby="list-title">
+      <h2 id="list-title">Repertório do evento</h2><ol id="repertoire"></ol>
+    </nav>
+    <section class="event-body">
+      <div class="mobile-select" id="jump-panel"><label for="jump">Música</label><select id="jump"></select></div>
+      <div id="no-events" class="panel empty-event" hidden>
+        <h2>Nenhum evento cadastrado</h2>
+        <p>Use Novo evento ou Incluir via prompt para começar um repertório.</p>
+      </div>
+      <div id="empty-event" class="panel empty-event" hidden>
+        <h2>Repertório vazio</h2>
+        <p>Adicione uma música do acervo ou informe o link de uma nova.</p>
+        <button class="button primary" type="button" id="empty-add-song">Adicionar música</button>
+      </div>
+      <article class="panel" id="song-panel" aria-labelledby="song-title">
+        <header class="score-head">
+          <p id="moment" class="moment"></p>
+          <h1 id="song-title" tabindex="-1"></h1>
+          <div class="score-credits" id="score-credits">
+            <span class="credit" id="credit"></span>
+            <a id="score-reference" target="_blank" rel="noopener noreferrer"></a>
+            <a id="score-lyrics-link" target="_blank" rel="noopener noreferrer">Abrir letra ↗</a>
+            <button class="button" id="complete-lyrics" type="button" hidden>Colar letra</button>
+          </div>
+        </header>
+        <div class="controls" id="score-controls">
+          <div>
+            <label class="control-label" id="key-label" for="key">Tom</label>
+            <div class="control-inline">
+              <button class="button" id="down" type="button" title="Baixar um semitom" aria-label="Baixar um semitom">−</button>
+              <select id="key"></select>
+              <button class="button" id="up" type="button" title="Subir um semitom" aria-label="Subir um semitom">+</button>
+            </div>
+          </div>
+          <div><label class="control-label" for="capo">Capotraste</label><select id="capo"></select></div>
+          <p class="sounding" id="sounding" hidden></p>
+          <div class="score-actions">
+            <button class="button" id="edit-toggle" type="button" aria-pressed="false">Editar acordes</button>
+            <button class="button" id="focus-toggle" type="button" title="Mostra só a cifra. Toque duas vezes na tela para sair.">Foco</button>
+          </div>
+          <div class="practice">
+            <div>
+              <label class="control-label" for="scroll-speed">Rolagem automática</label>
+              <div class="scroll-tools">
+                <button class="button" id="auto-scroll" type="button" aria-pressed="false">Iniciar</button>
+                <select id="scroll-speed" aria-label="Velocidade da rolagem automática"></select>
+              </div>
+              <p id="scroll-status" class="sr-only" role="status"></p>
+            </div>
+            <div role="group" aria-labelledby="font-label">
+              <span class="control-label" id="font-label">Fonte da cifra</span>
+              <div class="font-tools">
+                <button class="button" id="font-down" type="button" aria-label="Diminuir o texto da cifra">A−</button>
+                <output id="font-size" aria-label="Tamanho do texto da cifra">100%</output>
+                <button class="button" id="font-up" type="button" aria-label="Aumentar o texto da cifra">A+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="score-body">
+          <p class="edit-tip" id="edit-tip" hidden>Toque na linha ou no <strong>✎</strong> para editar todos os acordes dela de uma vez.</p>
+          <p class="sr-only" id="focus-hint" hidden>Modo foco. Toque duas vezes na tela para voltar aos controles.</p>
+          <div id="score" tabindex="-1"></div>
+          <div class="score-placeholder" id="score-placeholder" hidden>
+            <p id="chart-placeholder-text"></p>
+            <button class="button" type="button" id="complete-chart">Colar cifra</button>
+          </div>
+        </div>
+        <footer class="sources" id="sources"></footer>
+      </article>
+      <p class="offline-note" id="save-note"></p>
+    </section>
+  </main>
+  <nav class="pager" id="pager" aria-label="Navegar entre cantos">
+    <div class="shell">
+      <button id="previous" type="button">
+        <span class="arrow" aria-hidden="true">←</span><span><span class="dir">Anterior</span><span class="destination" id="prev-name"></span></span>
+      </button>
+      <span id="counter" role="status"></span>
+      <button id="next" type="button">
+        <span><span class="dir">Próxima</span><span class="destination" id="next-name"></span></span><span class="arrow" aria-hidden="true">→</span>
+      </button>
+    </div>
+  </nav>
+  <dialog id="event-dialog" aria-labelledby="event-dialog-title">
+    <form id="event-form">
+      <h2 id="event-dialog-title"></h2>
+      <label class="dialog-field">Nome do evento<input id="event-name" placeholder="Missa do dia X" maxlength="90" required></label>
+      <div class="form-actions">
+        <button class="button" id="cancel-event" type="button">Cancelar</button>
+        <button class="button primary" type="submit">Salvar evento</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="event-manager-dialog" aria-labelledby="event-manager-title">
+    <h2 id="event-manager-title">Gerenciar eventos</h2>
+    <p id="event-manager-empty" hidden>Nenhum evento cadastrado.</p>
+    <ol class="song-manager" id="managed-events"></ol>
+    <div class="form-actions">
+      <button class="button" id="close-event-manager" type="button">Concluir</button>
+      <button class="button primary" id="manager-new-event" type="button">Novo evento</button>
+    </div>
+  </dialog>
+  <dialog id="delete-event-dialog" aria-labelledby="delete-event-title" aria-describedby="delete-event-message">
+    <form id="delete-event-form">
+      <h2 id="delete-event-title">Excluir evento?</h2>
+      <p id="delete-event-message"></p>
+      <p class="form-help">Você poderá adicionar as músicas do acervo a outros eventos.</p>
+      <div class="form-actions">
+        <button class="button" id="cancel-delete-event" type="button">Cancelar</button>
+        <button class="button danger primary" type="submit">Excluir evento</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="manage-dialog" aria-labelledby="manage-title">
+    <h2 id="manage-title">Organizar repertório</h2>
+    <p id="manage-empty" hidden>Este evento ainda está sem músicas.</p>
+    <ol class="song-manager" id="manage-songs"></ol>
+    <div class="form-actions">
+      <button class="button" id="close-manager" type="button">Concluir</button>
+      <button class="button primary" id="manage-add-song" type="button">Adicionar música</button>
+    </div>
+  </dialog>
+  <dialog id="song-dialog" aria-labelledby="song-dialog-title">
+    <h2 id="song-dialog-title">Adicionar música</h2>
+    <form id="catalog-form">
+      <label class="dialog-field" for="catalog-song">Do acervo</label>
+      <div class="catalog-input">
+        <select id="catalog-song" required></select>
+        <button class="button" id="add-from-catalog" type="submit">Adicionar</button>
+      </div>
+      <div class="dialog-field" id="catalog-version-field" hidden>
+        <label for="catalog-version">Versão da cifra</label>
+        <select id="catalog-version"></select>
+      </div>
+      <div class="line-entry">
+        <button class="button" id="manage-catalog" type="button">Gerenciar acervo</button>
+        <button class="button danger" id="exclude-catalog-song" type="button" hidden>Excluir do acervo</button>
+      </div>
+      <p class="form-help" id="catalog-status" role="status" hidden></p>
+      <hr class="dialog-divider">
+    </form>
+    <form id="song-form">
+      <div class="dialog-field" id="song-link-field">
+        <label for="song-link">Link da música</label>
+        <div class="link-input">
+          <input id="song-link" inputmode="url" autocomplete="off" placeholder="https://" maxlength="1500">
+          <button class="button" id="identify-link" type="button">Identificar</button>
+        </div>
+        <p class="form-help" id="song-link-status" role="status"></p>
+        <details class="form-help"><summary>Fontes reconhecidas</summary><span id="source-providers"></span></details>
+      </div>
+      <label class="dialog-field">Título<input id="new-song-title" maxlength="180" required></label>
+      <label class="dialog-field">Compositor <input id="new-song-composer" maxlength="180"></label>
+      <div class="dialog-options">
+        <label class="dialog-field">Momento do evento <input id="new-song-moment" maxlength="80" placeholder="Ex.: Entrada"></label>
+        <label class="dialog-field">Tom <select id="new-song-key"></select></label>
+      </div>
+      <label class="dialog-field" for="new-song-chart" id="new-song-chart-label">Letra ou cifra (opcional)</label>
+      <textarea id="new-song-chart" rows="4" spellcheck="false" maxlength="30000" aria-describedby="chart-help"></textarea>
+      <p class="form-help" id="chart-help">Cole uma cifra com os acordes acima da letra ou use colchetes, como <code>[D]</code> antes da sílaba.</p>
+      <p class="form-error" id="song-error" role="alert" hidden></p>
+      <div class="form-actions">
+        <button class="button" id="cancel-song" type="button">Cancelar</button>
+        <button class="button primary" id="save-song" type="submit">Adicionar ao evento</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="exclude-catalog-dialog" aria-labelledby="exclude-catalog-title" aria-describedby="exclude-catalog-message">
+    <h2 id="exclude-catalog-title">Excluir do acervo?</h2>
+    <p id="exclude-catalog-message"></p>
+    <div class="form-actions">
+      <button class="button" id="cancel-catalog-exclusion" type="button">Cancelar</button>
+      <button class="button danger primary" id="confirm-catalog-exclusion" type="button">Confirmar exclusão</button>
+    </div>
+  </dialog>
+  <dialog id="chord-dialog" aria-labelledby="dialog-title">
+    <form id="chord-form">
+      <h2 id="dialog-title">Editar linha</h2>
+      <div id="preview" class="line-preview editing" role="group" aria-label="Prévia da cifra"></div>
+      <div class="line-entry">
+        <label for="line-input">Linha com acordes</label>
+        <button class="button" id="insert-chords" type="button">+ Inserir acordes</button>
+      </div>
+      <textarea id="line-input" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="line-help"></textarea>
+      <p class="form-help" id="line-help">Toque na sílaba na prévia para posicionar o cursor. Escreva os acordes entre colchetes. Os espaços dentro ou entre os colchetes ajustam a distância entre os acordes.</p>
+      <p id="form-error" class="form-error" role="alert" hidden></p>
+      <div class="form-actions">
+        <button class="button" id="cancel" type="button">Cancelar</button>
+        <button class="button primary" type="submit">Salvar linha</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="prompt-dialog" aria-labelledby="prompt-dialog-title">
+    <h2 id="prompt-dialog-title">Incluir via prompt</h2>
+    <details class="prompt-copy" id="prompt-copy-details" open>
+      <summary>1. Copiar o prompt para a IA</summary>
+      <p class="form-help">Envie o prompt junto com os prints, textos e links do evento.</p>
+      <textarea id="prompt-text" rows="5" readonly aria-label="Prompt pronto para copiar"></textarea>
+      <div class="line-entry">
+        <button class="button" id="copy-import-prompt" type="button">Copiar prompt</button>
+        <span class="form-help" id="prompt-copy-status" role="status"></span>
+      </div>
+    </details>
+    <form id="prompt-form">
+      <label class="dialog-field" for="prompt-response">2. Colar a resposta da IA</label>
+      <textarea id="prompt-response" rows="5" spellcheck="false" aria-describedby="prompt-response-help"></textarea>
+      <p class="form-help" id="prompt-response-help">Cole o bloco inteiro. Confira o evento e a ordem antes de criar.</p>
+      <p class="form-error" id="prompt-error" role="alert" hidden></p>
+      <section class="prompt-review" id="prompt-review" aria-labelledby="prompt-event-name" hidden>
+        <h3 id="prompt-event-name"></h3>
+        <p class="form-help" id="prompt-song-count" role="status"></p>
+        <p class="form-help" id="prompt-lyrics-count"></p>
+        <ol id="prompt-song-list"></ol>
+      </section>
+      <div class="form-actions">
+        <button class="button" id="cancel-prompt" type="button">Fechar</button>
+        <button class="button" id="review-prompt" type="submit">Conferir resposta</button>
+        <button class="button primary" id="create-prompt-event" type="button" hidden>Criar evento</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="appearance-dialog" aria-labelledby="appearance-title">
+    <h2 id="appearance-title">Aparência</h2>
+    <div class="dialog-field">
+      <span class="control-label" id="theme-label">Tema</span>
+      <div class="themes" role="group" aria-labelledby="theme-label">
+        <button class="button" id="theme-light" type="button" aria-pressed="false">Claro</button>
+        <button class="button" id="theme-dark" type="button" aria-pressed="false">Escuro</button>
+      </div>
+    </div>
+    <div class="dialog-field">
+      <label for="reading-palette">Cores da letra e dos acordes</label>
+      <select id="reading-palette">
+        <option value="neutra">Neutra</option>
+        <option value="ambar">Âmbar</option>
+        <option value="azul">Azul</option>
+        <option value="verde">Verde</option>
+      </select>
+    </div>
+    <div class="palette-preview" aria-label="Prévia das cores">
+      <strong>D &nbsp; G &nbsp; A7</strong>
+      <span>Letra da música</span>
+    </div>
+    <div class="form-actions">
+      <button class="button primary" id="appearance-close" type="button">Concluir</button>
+    </div>
+  </dialog>
+  <dialog id="lan-dialog" aria-labelledby="lan-title">
+    <h2 id="lan-title">Compartilhar na rede</h2>
+    <p>Os músicos podem abrir o link abaixo em um navegador conectado ao mesmo Wi-Fi ou ponto de acesso.</p>
+    <label class="dialog-field">IP local deste aparelho
+      <input id="lan-ip" inputmode="decimal" placeholder="192.168.1.4" spellcheck="false">
+    </label>
+    <label class="dialog-field">Link para os músicos
+      <input id="lan-url" readonly>
+    </label>
+    <p class="form-help" id="lan-link-status" role="status"></p>
+    <div class="form-actions">
+      <button class="button" id="lan-close" type="button">Fechar</button>
+      <button class="button primary" id="lan-copy" type="button">Copiar link</button>
+    </div>
+  </dialog>
+  <noscript><p class="shell">Abra o arquivo em um navegador com JavaScript para ver e editar o repertório.</p></noscript>
+  <dialog id="cloud-gate" aria-labelledby="cloud-title">
+    <h2 id="cloud-title">Entrar no editor</h2>
+    <p id="cloud-gate-status" role="status">Conectando ao Firebase…</p>
+    <form id="cloud-login" hidden>
+      <label>E-mail <input id="cloud-email" type="email" autocomplete="username" required></label>
+      <label>Senha <input id="cloud-password" type="password" autocomplete="current-password" required></label>
+      <button class="button primary" id="cloud-enter" type="submit">Entrar</button>
+    </form>
+  </dialog>
+  <dialog id="cloud-share-dialog" aria-labelledby="cloud-share-title">
+    <h2 id="cloud-share-title">Repertório ao vivo</h2>
+    <p id="cloud-sharing-status" role="status"></p>
+    <p>Publique o evento selecionado. O link acompanha as alterações nesse evento.</p>
+    <label for="cloud-link">Link dos músicos</label>
+    <input id="cloud-link" readonly>
+    <p class="cloud-actions">
+      <button class="button primary" id="cloud-publish" type="button">Publicar evento selecionado</button>
+      <button class="button" id="cloud-copy" type="button">Copiar link</button>
+      <button class="button" id="cloud-stop" type="button">Encerrar publicação</button>
+    </p>
+    <form method="dialog"><button class="button">Fechar</button></form>
+  </dialog>
+  <dialog id="cloud-restore-dialog" aria-labelledby="cloud-restore-title">
+    <h2 id="cloud-restore-title">Importar backup</h2>
+    <p>Use o JSON de dados do Termux ou um HTML baixado com alterações.</p>
+    <p>Para um backup antigo que use o acervo original, selecione também o arquivo Catalogo_Original.json no mesmo seletor. Importar substitui os eventos do editor.</p>
+    <input type="file" id="cloud-backup" accept=".json,.html" multiple aria-label="Selecionar backup e catálogo">
+    <form method="dialog"><button class="button">Fechar</button></form>
+  </dialog>
+  <script type="application/json" id="firebase-config">{"editorEmailHash":"ffd94d100bc75b2ab69a204c432f2f2065660ee584459150942f05d3bec8bfd2","firebase":{"projectId":"cantos-e-cifras","apiKey":"AIzaSyDwT6iXpkWIV7vO0ULk0AXq6YoX116JoJI","appId":"1:461118280620:web:e4751d26be49e65ea62009","authDomain":"cantos-e-cifras.firebaseapp.com","databaseURL":"https://cantos-e-cifras-default-rtdb.firebaseio.com"}}</script>
+  <script type="application/json" id="snapshot">{"id":"advento-v1"}</script>
+  <script type="application/json" id="lan-session">{"role":"standalone","cloud":true}</script>
+  <script>
+const songs = []
+'use strict'
+
+const $ = id => document.getElementById(id)
+const sharp = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B']
+const flat = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B']
+const majorKeys = 'C C# Db D Eb E F F# Gb G Ab A Bb B'.split(' ')
+const minorKeys = 'Cm C#m Dm D#m Ebm Em Fm F#m Gm G#m Abm Am A#m Bbm Bm'.split(' ')
+const rootPattern = /^([A-Ga-g](?:[#b♯♭])?)(.*)$/
+const bassPattern = /\/([A-Ga-g](?:[#b♯♭])?)$/
+const qualityPattern = /^(?:maj|min|dim|aug|sus|add|omit|alt|no|M|m|[0-9()+#b°ºøΔ/−♯♭-])*$/
+const rootIndex = {C:0,D:2,E:4,F:5,G:7,A:9,B:11}
+const scrollSpeeds = [8, 14, 22, 32, 46, 65, 90, 125]
+const fontLimits = {min:70, max:180, step:10}
+const lanSession = JSON.parse($('lan-session').textContent)
+if (lanSession.cloud && location.protocol === 'file:') lanSession.cloud = false
+if (lanSession.cloud) lanSession.role = new URLSearchParams(location.search).has('repertorio') ? 'viewer' : 'editor'
+const originalHtml = '<!doctype html>\n' + document.documentElement.outerHTML.replace(
+  /(<script type="application\/json" id="lan-session">).*?(<\/script>)/s,
+  '$1{"role":"standalone"}$2'
+)
+const snapshot = JSON.parse($('snapshot').textContent)
+const storageKey = 'cantos-missa/' + snapshot.id
+const mod = n => ((n % 12) + 12) % 12
+let persisted = null
+let storageAvailable = true
+if (lanSession.role === 'standalone') {
+  try {
+    persisted = JSON.parse(localStorage.getItem(storageKey) || 'null')
+    localStorage.setItem(storageKey, JSON.stringify(persisted || snapshot.state || {}))
+  } catch {
+    storageAvailable = false
+  }
+}
+const initial = persisted || snapshot.state || {}
+const firstEvent = {
+  id:'advento',
+  name:'Missa do 3º Domingo do Advento · São Jerônimo · 19h',
+  songIds:songs.map(song => song.id),
+  index:songs[initial.index] ? initial.index : 0,
+  arrangements:initial.songs || {}
+}
+const state = {
+  eventId:initial.eventId || firstEvent.id,
+  events:Array.isArray(initial.events) ? initial.events : (lanSession.cloud ? [] : [firstEvent]),
+  customSongs:initial.customSongs || [],
+  excludedCatalogIds:Array.isArray(initial.excludedCatalogIds) ? initial.excludedCatalogIds : [],
+  scrollSpeed:scrollSpeeds[initial.scrollSpeed] ? Number(initial.scrollSpeed) : 2,
+  fontSize:Number.isInteger(initial.fontSize) && initial.fontSize >= fontLimits.min &&
+    initial.fontSize <= fontLimits.max ? initial.fontSize : 100
+}
+if (!state.events.some(event => event.id === state.eventId)) state.eventId = state.events[0]?.id ?? null
+let editing = false
+let editor = null
+let scrollFrame = null
+let lastScrollTime = null
+let scrollRemainder = 0
+let focusStart = null
+let gesture = null
+let lastTap = null
+const canEditScore = () => editing && !focusStart
+
+function make(tag, className, label) {
+  const element = document.createElement(tag)
+  if (className) element.className = className
+  if (label !== undefined) element.textContent = label
+  return element
+}
+
+function button(className, label) {
+  const element = make('button', className, label)
+  element.type = 'button'
+  return element
+}
+
+function noteIndex(note) {
+  return mod(rootIndex[note[0].toUpperCase()] + (/[#♯]/.test(note) ? 1 : /[b♭]/.test(note) ? -1 : 0))
+}
+
+function spellKey(pitch, minor, previousKey) {
+  const commonMajor = ['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B']
+  const commonMinor = ['C','C#','D','Eb','E','F','F#','G','G#','A','Bb','B']
+  const names = previousKey?.includes('b') ? flat : minor ? commonMinor : commonMajor
+  return names[mod(pitch)] + (minor ? 'm' : '')
+}
+
+function transpose(chord, delta, key) {
+  if (mod(delta) === 0) return chord
+  const preferFlat = key && /^(?:F$|Dm$|Gm$|Cm$|Fm$|[A-G]b)/.test(key)
+  const names = preferFlat ? flat : sharp
+  const match = chord.match(rootPattern)
+  const suffix = match[2].replace(bassPattern, (_, bass) => '/' + names[mod(noteIndex(bass) + delta)])
+  return names[mod(noteIndex(match[1]) + delta)] + suffix
+}
+
+function readChord(value) {
+  const normalized = value.trim().replaceAll('♯','#').replaceAll('♭','b')
+  const match = normalized.match(rootPattern)
+  if (!match || !qualityPattern.test(match[2].replace(bassPattern, ''))) return ''
+  const suffix = match[2].replace(bassPattern, (_, bass) => '/' + bass[0].toUpperCase() + bass.slice(1))
+  return match[1][0].toUpperCase() + match[1].slice(1) + suffix
+}
+
+function readLine(line) {
+  const chords = []
+  let lyrics = ''
+  let end = 0
+  for (const match of line.matchAll(/\[([^\]]+)\]/g)) {
+    lyrics += line.slice(end, match.index)
+    chords.push({position:lyrics.length, value:match[1], shift:0})
+    end = match.index + match[0].length
+  }
+  return {lyrics:lyrics + line.slice(end), chords}
+}
+
+function prepareSong(song, parse = readLine) {
+  const parts = song.sections.map(([title, ...lines], partIndex) => ({
+    title,
+    lines:lines.map((line, lineIndex) => ({
+      ...parse(line), id:partIndex + '-' + lineIndex
+    }))
+  }))
+  const lines = Object.fromEntries(parts.flatMap(part => part.lines.map(line => [line.id, line])))
+  return {...song, parts, lines}
+}
+
+function hasScoreLyrics(song) {
+  return Object.values(song.lines).some(line => line.lyrics.trim())
+}
+
+const dictionary = new Map(songs.map(song => {
+  Object.assign(song, prepareSong(song))
+  return [song.id, song]
+}))
+
+function activeEvent() {
+  return state.events.find(event => event.id === state.eventId)
+}
+
+function currentSong() {
+  const event = activeEvent()
+  return event ? dictionary.get(event.songIds[event.index]) : undefined
+}
+
+function settings(song = currentSong()) {
+  return activeEvent().arrangements[song.id] ??= {key:song.key, shift:0, capo:song.capo || 0, edits:{}}
+}
+
+function storeState(message, modifiedEvent) {
+  if (modifiedEvent) modifiedEvent.updatedAt = new Date().toISOString()
+  if (lanSession.role === 'viewer') return
+  if (lanSession.role === 'editor') {
+    if (lanSession.cloud) queueCloudSave()
+    else queueLanSave()
+    return
+  }
+  if (storageAvailable) {
+    try { localStorage.setItem(storageKey, JSON.stringify(state)) }
+    catch { storageAvailable = false }
+  }
+  $('save-note').textContent = storageAvailable
+    ? message || 'As alterações ficam salvas neste navegador.'
+    : 'Para guardar as alterações, use Baixar com alterações.'
+}
+
+function arrangementFor(line, opts) {
+  const arrangement = opts.edits[line.id]
+  return Array.isArray(arrangement) ? {lyrics:line.lyrics, chords:arrangement} : arrangement ?? line
+}
+
+function shownChord(chord, opts) {
+  return transpose(chord.value, opts.shift - chord.shift, opts.key)
+}
+
+function prepareNav() {
+  $('jump').addEventListener('change', () => navigate(Number($('jump').value)))
+  $('capo').add(new Option('Sem', 0))
+  for (let fret = 1; fret <= 12; fret++) $('capo').add(new Option(fret + 'ª', fret))
+}
+
+function populateSongNav() {
+  $('repertoire').replaceChildren()
+  $('jump').replaceChildren()
+  const songIds = activeEvent()?.songIds || []
+  songIds.forEach((id, index) => {
+    const song = dictionary.get(id)
+    const item = make('li')
+    const go = button('', '')
+    const label = make('span')
+    label.append(make('strong', '', song.moment || song.title))
+    if (song.moment) label.append(make('small', '', song.title))
+    go.append(label, make('span', 'list-key'))
+    go.addEventListener('click', () => navigate(index))
+    item.append(go)
+    $('repertoire').append(item)
+    $('jump').add(new Option(song.moment ? song.moment + ' · ' + song.title : song.title, index))
+  })
+}
+
+function drawNav() {
+  const {songIds, index} = activeEvent()
+  $('jump').value = index
+  const entries = $('repertoire').querySelectorAll('button')
+  entries.forEach((entry, position) => {
+    const song = dictionary.get(songIds[position])
+    const key = activeEvent().arrangements[song.id]?.key ?? song.key
+    entry.setAttribute('aria-current', position === index ? 'true' : 'false')
+    entry.querySelector('.list-key').textContent = key || '—'
+  })
+  $('counter').textContent = songIds.length ? (index + 1) + ' / ' + songIds.length : ''
+  $('previous').disabled = index === 0
+  $('next').disabled = index >= songIds.length - 1
+  for (const [id, position] of [['prev-name', index - 1], ['next-name', index + 1]]) {
+    const song = dictionary.get(songIds[position])
+    $(id).textContent = song?.moment || song?.title || ''
+  }
+}
+
+function preparePractice() {
+  const speed = $('scroll-speed')
+  for (const [index] of scrollSpeeds.entries()) {
+    const label = index === 0 ? '1 · Lenta' :
+      index === scrollSpeeds.length - 1 ? (index + 1) + ' · Rápida' : String(index + 1)
+    speed.add(new Option(label, index))
+  }
+  speed.value = state.scrollSpeed
+  drawFontSize()
+}
+
+function drawFontSize() {
+  $('score').style.setProperty('--score-scale', String(state.fontSize / 100))
+  $('font-size').value = state.fontSize + '%'
+  $('font-down').disabled = state.fontSize <= fontLimits.min
+  $('font-up').disabled = state.fontSize >= fontLimits.max
+}
+
+function changeFontSize(step) {
+  state.fontSize = Math.max(fontLimits.min, Math.min(fontLimits.max, state.fontSize + step))
+  drawFontSize()
+  storeState()
+}
+
+function scrollLimit() {
+  const viewport = document.scrollingElement
+  return Math.max(0, viewport.scrollHeight - viewport.clientHeight)
+}
+
+function setScrollStatus(running, message) {
+  const toggle = $('auto-scroll')
+  toggle.setAttribute('aria-pressed', String(running))
+  toggle.textContent = running ? 'Pausar' : 'Iniciar'
+  $('scroll-status').textContent = message
+}
+
+function pauseScroll(message = 'Rolagem pausada.') {
+  if (scrollFrame === null) return
+  cancelAnimationFrame(scrollFrame)
+  scrollFrame = null
+  setScrollStatus(false, message)
+}
+
+function advanceScroll(now) {
+  const limit = scrollLimit()
+  if (limit - window.scrollY <= 1) {
+    pauseScroll('Fim da cifra.')
+    return
+  }
+  if (lastScrollTime !== null) {
+    const elapsed = Math.min((now - lastScrollTime) / 1000, 0.06)
+    scrollRemainder += elapsed * scrollSpeeds[state.scrollSpeed]
+    const pixels = Math.floor(scrollRemainder)
+    if (pixels > 0) {
+      window.scrollTo({top:Math.min(limit, window.scrollY + pixels), behavior:'instant'})
+      scrollRemainder -= pixels
+    }
+  }
+  lastScrollTime = now
+  scrollFrame = requestAnimationFrame(advanceScroll)
+}
+
+function toggleScroll() {
+  if (scrollFrame !== null) {
+    pauseScroll()
+    return
+  }
+  const limit = scrollLimit()
+  if (limit <= 1) {
+    setScrollStatus(false, 'A cifra já cabe na tela.')
+    return
+  }
+  if (limit - window.scrollY <= 1) {
+    window.scrollTo({top:0, behavior:'instant'})
+  }
+  lastScrollTime = null
+  scrollRemainder = 0
+  scrollFrame = requestAnimationFrame(advanceScroll)
+  setScrollStatus(true, 'Rolagem automática ativada.')
+}
+
+function readingAnchor() {
+  const inset = focusStart ? 0 : Math.max(0, document.querySelector('.controls').getBoundingClientRect().bottom)
+  for (const line of $('score').querySelectorAll('[data-line]')) {
+    const bounds = line.getBoundingClientRect()
+    if (bounds.bottom > inset) return {id:line.dataset.line, offset:bounds.top - inset}
+  }
+  return null
+}
+
+function keepReadingAnchor(anchor, inset) {
+  if (!anchor) return
+  const line = $('score').querySelector('[data-line="' + anchor.id + '"]')
+  if (!line) return
+  window.scrollTo({top:window.scrollY + line.getBoundingClientRect().top - inset - anchor.offset, behavior:'instant'})
+}
+
+function enterFocus() {
+  const anchor = readingAnchor()
+  focusStart = {normalTop:window.scrollY, focusTop:0}
+  document.body.classList.add('focus-mode')
+  $('focus-hint').hidden = false
+  $('score').setAttribute('aria-describedby', 'focus-hint')
+  if (editing) drawScore()
+  keepReadingAnchor(anchor, 0)
+  focusStart.focusTop = window.scrollY
+  $('score').focus({preventScroll:true})
+}
+
+function leaveFocus() {
+  const start = focusStart
+  const samePosition = Math.abs(window.scrollY - start.focusTop) <= 1
+  const anchor = readingAnchor()
+  focusStart = null
+  gesture = null
+  lastTap = null
+  document.body.classList.remove('focus-mode')
+  $('focus-hint').hidden = true
+  $('score').removeAttribute('aria-describedby')
+  if (editing) drawScore()
+  if (samePosition) {
+    window.scrollTo({top:start.normalTop, behavior:'instant'})
+  } else {
+    keepReadingAnchor(anchor, document.querySelector('.controls').offsetHeight)
+  }
+  document.getSelection()?.removeAllRanges()
+  $('focus-toggle').focus({preventScroll:true})
+}
+
+function movementBetween(first, second) {
+  return Math.hypot(first.clientX - second.clientX, first.clientY - second.clientY)
+}
+
+document.addEventListener('pointerdown', event => {
+  if (!focusStart) return
+  if (!event.isPrimary || event.button !== 0) {
+    gesture = null
+    lastTap = null
+    return
+  }
+  gesture = event
+})
+document.addEventListener('pointermove', event => {
+  if (gesture?.pointerId !== event.pointerId || movementBetween(gesture, event) <= 12) return
+  gesture = null
+  lastTap = null
+})
+document.addEventListener('pointercancel', () => {
+  gesture = null
+  lastTap = null
+})
+document.addEventListener('pointerup', event => {
+  const start = gesture
+  if (start?.pointerId !== event.pointerId) return
+  gesture = null
+  if (event.timeStamp - start.timeStamp > 380 || movementBetween(start, event) > 12) {
+    lastTap = null
+    return
+  }
+  if (lastTap && event.pointerType === lastTap.pointerType &&
+      event.timeStamp - lastTap.timeStamp <= 380 && movementBetween(lastTap, event) <= 30) {
+    lastTap = null
+    requestAnimationFrame(leaveFocus)
+    return
+  }
+  lastTap = event
+})
+document.addEventListener('wheel', () => { lastTap = null }, {passive:true})
+
+function drawKey() {
+  const opts = settings()
+  const key = $('key')
+  const options = opts.key ? (opts.key.endsWith('m') ? minorKeys : majorKeys) : [...majorKeys, ...minorKeys]
+  key.replaceChildren()
+  if (!opts.key) key.add(new Option('Definir', ''))
+  for (const name of options) key.add(new Option(name, name))
+  key.value = opts.key || ''
+  $('capo').value = opts.capo
+  $('down').disabled = !opts.key
+  $('up').disabled = !opts.key
+  $('key-label').textContent = opts.capo ? 'Forma dos acordes' : 'Tom'
+  const sounding = $('sounding')
+  sounding.hidden = !opts.capo || !opts.key
+  if (!sounding.hidden) {
+    const value = spellKey(noteIndex(opts.key) + opts.capo, opts.key.endsWith('m'))
+    sounding.replaceChildren('Tom soante ', make('strong', '', value))
+  }
+}
+
+function addPair(word, text, start, entries, interactive) {
+  const pair = make('span', 'pair')
+  if (entries?.length) {
+    pair.classList.toggle('space-gap', /^\s+$/.test(text))
+    const row = make('span', 'chords')
+    for (const entry of entries) {
+      const chord = interactive ? button('chord', entry.label) : make('span', 'chord', entry.label)
+      if (interactive) {
+        chord.dataset.chord = entry.index
+        chord.setAttribute('aria-label', 'Selecionar acorde ' + entry.label)
+      }
+      if (entry.spaces) chord.style.marginInlineStart = entry.spaces + 'ch'
+      row.append(chord)
+    }
+    pair.append(row)
+  }
+  const letters = make('span', 'letters')
+  if (interactive) {
+    for (let i = 0; i < text.length; i++) {
+      const letter = make('span', 'letter', text[i])
+      letter.dataset.position = start + i
+      letters.append(letter)
+    }
+  } else {
+    letters.textContent = text
+  }
+  pair.append(letters)
+  word.append(pair)
+}
+
+function drawLyrics(text, chords, interactive) {
+  const anchors = new Map()
+  chords.forEach((chord, index) => {
+    const entries = anchors.get(chord.position) || []
+    entries.push({label:chord.label, spaces:chord.spaces, index})
+    anchors.set(chord.position, entries)
+  })
+  const lyrics = make('div', anchors.size ? 'lyric has-chord' : 'lyric')
+  for (const match of text.matchAll(/^\s+|\S+\s*/g)) {
+    const word = make('span', 'word')
+    const end = match.index + match[0].length
+    let start = match.index
+    for (let position = start + 1; position < end; position++) {
+      if (!anchors.has(position)) continue
+      addPair(word, text.slice(start, position), start, anchors.get(start), interactive)
+      start = position
+    }
+    addPair(word, text.slice(start, end), start, anchors.get(start), interactive)
+    lyrics.append(word)
+  }
+  if (anchors.has(text.length)) {
+    const word = make('span', 'word')
+    addPair(word, '', text.length, anchors.get(text.length), interactive)
+    lyrics.append(word)
+  }
+  return lyrics
+}
+
+function drawLine(line, opts) {
+  const element = make('div', 'line')
+  element.dataset.line = line.id
+  const interactive = canEditScore()
+  if (interactive) {
+    const edit = button('line-edit', '✎')
+    edit.setAttribute('aria-label', line.lyrics.trim() ? 'Editar linha “' + line.lyrics + '”' : 'Editar linha de acordes')
+    element.append(edit)
+  }
+  const {lyrics, chords} = arrangementFor(line, opts)
+  const visibleChords = chords.map(chord => ({...chord, label:shownChord(chord, opts)}))
+  element.append(drawLyrics(lyrics, visibleChords, interactive))
+  return element
+}
+
+function drawScore() {
+  const opts = settings()
+  const score = $('score')
+  score.classList.toggle('editing', canEditScore())
+  score.replaceChildren()
+  for (const part of currentSong().parts) {
+    const stanza = make('section', /^(Refrão|Resposta)/.test(part.title) ? 'stanza refrain' : 'stanza')
+    if (part.title) stanza.append(make('h2', '', part.title))
+    for (const line of part.lines) stanza.append(drawLine(line, opts))
+    score.append(stanza)
+  }
+  $('edit-tip').hidden = !canEditScore()
+  $('edit-toggle').setAttribute('aria-pressed', String(editing))
+  $('edit-toggle').textContent = editing ? 'Concluir edição' : 'Editar acordes'
+}
+
+function drawSong() {
+  const hasEvent = Boolean(activeEvent())
+  const song = currentSong()
+  $('song-panel').hidden = !song
+  $('no-events').hidden = hasEvent
+  $('empty-event').hidden = !hasEvent || Boolean(song)
+  $('pager').hidden = !song
+  $('jump-panel').hidden = !song
+  $('repertoire-panel').hidden = !song
+  if (!song) return
+  $('moment').textContent = song.moment || ''
+  $('moment').hidden = !song.moment
+  $('song-title').textContent = song.title
+  const credit = song.composer ? 'Composição · ' + song.composer :
+    song.artist ? 'Interpretação · ' + song.artist : song.credit || ''
+  $('credit').textContent = credit
+  $('credit').hidden = !credit
+  const links = (song.sources || []).map(([label, url]) => ({label, url:safeSongUrl(url)})).filter(item => item.url)
+  const lyric = safeSongUrl(song.lyricsUrl || '') || links.find(item => isLyricsSource(item.url))?.url
+  const reference = safeSongUrl(song.reference || '') ||
+    links.find(item => !isLyricsSource(item.url) && !providerFor(item.url)?.metadata)?.url ||
+    links.find(item => !isLyricsSource(item.url))?.url
+  const sourceName = reference && (links.find(item => item.url.href === reference.href)?.label || musicSourceName(reference))
+  $('score-reference').hidden = !reference
+  if (reference) {
+    $('score-reference').href = reference.href
+    $('score-reference').textContent = 'Referência · ' + sourceName + ' ↗'
+  }
+  $('score-lyrics-link').hidden = !lyric
+  if (lyric) $('score-lyrics-link').href = lyric.href
+  const canAddLyrics = Boolean(song.parts.length && !hasScoreLyrics(song) && state.customSongs.some(item => item.id === song.id))
+  $('complete-lyrics').hidden = !canAddLyrics
+  $('score-credits').hidden = !credit && !reference && !lyric && !canAddLyrics
+  const sources = $('sources')
+  sources.replaceChildren()
+  if (song.note) sources.append(make('p', '', song.note))
+  for (const [label, url] of song.sources || []) {
+    const link = make('a', '', label + ' ↗')
+    link.href = url
+    link.target = '_blank'
+    link.rel = 'noopener noreferrer'
+    sources.append(link)
+  }
+  sources.hidden = !sources.hasChildNodes()
+  $('score-placeholder').hidden = Boolean(song.parts.length)
+  $('chart-placeholder-text').textContent = lanSession.role === 'viewer'
+    ? 'A cifra para este canto está pendente.'
+    : song.sources?.length
+    ? 'Abra a fonte abaixo ou cole uma cifra para usar nesta tela.'
+    : 'Cole a letra ou a cifra para usar nesta tela.'
+  $('score-controls').hidden = !song.parts.length
+  drawKey()
+  drawScore()
+  drawNav()
+}
+
+function navigate(index) {
+  const event = activeEvent()
+  if (!event?.songIds[index] || index === event.index) return
+  pauseScroll()
+  event.index = index
+  drawSong()
+  storeState()
+  const selected = $('repertoire').querySelector('[aria-current=true]')
+  const nav = $('repertoire')
+  if (selected.offsetTop < nav.scrollTop) nav.scrollTop = selected.offsetTop
+  if (selected.offsetTop + selected.offsetHeight > nav.scrollTop + nav.clientHeight) {
+    nav.scrollTop = selected.offsetTop + selected.offsetHeight - nav.clientHeight
+  }
+  $('song-title').focus({preventScroll:true})
+  window.scrollTo(0, 0)
+}
+
+function setKey(key) {
+  const opts = settings()
+  if (!key || key === opts.key) return
+  if (opts.key) opts.shift = mod(opts.shift + noteIndex(key) - noteIndex(opts.key))
+  opts.key = key
+  drawKey()
+  drawNav()
+  drawScore()
+  storeState('Tom atualizado.', activeEvent())
+}
+
+function stepKey(step) {
+  const key = settings().key
+  if (key) setKey(spellKey(noteIndex(key) + step, key.endsWith('m'), key))
+}
+
+$('key').addEventListener('change', () => setKey($('key').value))
+$('down').addEventListener('click', () => stepKey(-1))
+$('up').addEventListener('click', () => stepKey(1))
+$('capo').addEventListener('change', () => {
+  const opts = settings()
+  const capo = Number($('capo').value)
+  if (capo === opts.capo) return
+  opts.capo = capo
+  drawKey()
+  storeState('Capotraste atualizado.', activeEvent())
+})
+$('previous').addEventListener('click', () => navigate((activeEvent()?.index ?? 0) - 1))
+$('next').addEventListener('click', () => navigate((activeEvent()?.index ?? 0) + 1))
+$('auto-scroll').addEventListener('click', toggleScroll)
+$('focus-toggle').addEventListener('click', enterFocus)
+$('scroll-speed').addEventListener('change', () => {
+  state.scrollSpeed = Number($('scroll-speed').value)
+  storeState()
+})
+$('font-down').addEventListener('click', () => changeFontSize(-fontLimits.step))
+$('font-up').addEventListener('click', () => changeFontSize(fontLimits.step))
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) pauseScroll()
+})
+$('edit-toggle').addEventListener('click', () => {
+  pauseScroll()
+  editing = !editing
+  drawScore()
+})
+document.addEventListener('keydown', event => {
+  if (focusStart || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+      document.querySelector('dialog[open]') || event.target.closest('input, select, textarea, [contenteditable]')) return
+  const currentEvent = activeEvent()
+  if (currentEvent?.songIds.length && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+    event.preventDefault()
+    navigate(currentEvent.index + (event.key === 'ArrowLeft' ? -1 : 1))
+  }
+})
+
+function formatEditableLine(line, opts) {
+  const {text:source, lyrics, chords} = arrangementFor(line, opts)
+  if (source !== undefined) {
+    let text = ''
+    let end = 0
+    for (const chord of chords) {
+      text += source.slice(end, chord.from) + shownChord(chord, opts)
+      end = chord.to
+    }
+    return text + source.slice(end)
+  }
+
+  const groups = new Map()
+  for (const chord of chords) {
+    const values = groups.get(chord.position) || []
+    values.push(shownChord(chord, opts))
+    groups.set(chord.position, values)
+  }
+  let text = ''
+  let position = 0
+  for (const [anchor, values] of groups) {
+    text += lyrics.slice(position, anchor) + '[' + values.join(' ') + ']'
+    position = anchor
+  }
+  return text + lyrics.slice(position)
+}
+
+function parseEditableLine(text, originalLyrics) {
+  if (text.includes('\n')) return {error:'Use espaços para posicionar os acordes na linha.'}
+  let lyrics = ''
+  const chords = []
+  const offsets = []
+  for (const match of text.matchAll(/\[([^\[\]]*)\]|[^\[\]]+|[\[\]]/g)) {
+    const [segment, group] = match
+    if (group !== undefined) {
+      let previousEnd = 0
+      for (const token of group.matchAll(/\S+/g)) {
+        const value = readChord(token[0])
+        if (!value) return {error:'Confira o acorde “' + token[0] + '”. Use cifras como Am, E7 ou D/F#.'}
+        const from = match.index + 1 + token.index
+        const spaces = token.index - previousEnd
+        chords.push({position:lyrics.length, value, from, to:from + token[0].length, spaces})
+        previousEnd = token.index + token[0].length
+      }
+    } else if (segment === '[' || segment === ']') {
+      return {error:'Confira se cada grupo de acordes abre com [ e fecha com ].'}
+    } else {
+      lyrics += segment
+      for (let index = 0; index < segment.length; index++) offsets.push(match.index + index)
+    }
+  }
+  if (lyrics.replace(/\s/g, '') !== originalLyrics.replace(/\s/g, '')) {
+    return {error:'A letra da linha foi alterada. Restaure o texto. Você pode ajustar os acordes e os espaços.'}
+  }
+  offsets.push(text.length)
+  return {lyrics, chords, offsets}
+}
+
+function updateLinePreview() {
+  const field = $('line-input')
+  const preview = $('preview')
+  editor.draft = parseEditableLine(field.value, editor.line.lyrics)
+  preview.inert = Boolean(editor.draft.error)
+  if (!editor.draft.error) {
+    const chords = editor.draft.chords.map(chord => ({...chord, label:chord.value}))
+    preview.replaceChildren(drawLyrics(editor.draft.lyrics, chords, true))
+  }
+}
+
+function clearLineError() {
+  $('form-error').hidden = true
+  $('line-input').removeAttribute('aria-invalid')
+}
+
+function moveLineCursor(chordIndex, lyricPosition) {
+  const field = $('line-input')
+  const chord = editor.draft.chords[chordIndex]
+  const position = editor.draft.offsets[lyricPosition] ?? 0
+  field.focus()
+  field.setSelectionRange(chord?.from ?? position, chord?.to ?? position)
+}
+
+function openEditor(line, chordIndex, position) {
+  pauseScroll()
+  editor = {line}
+  $('line-input').value = formatEditableLine(line, settings())
+  clearLineError()
+  updateLinePreview()
+  $('chord-dialog').showModal()
+  moveLineCursor(chordIndex, position)
+}
+
+$('score').addEventListener('click', event => {
+  if (!canEditScore()) return
+  const wrapper = event.target.closest('[data-line]')
+  if (!wrapper) return
+  const line = currentSong().lines[wrapper.dataset.line]
+  const chord = event.target.closest('[data-chord]')
+  const letter = event.target.closest('[data-position]')
+  openEditor(line, Number(chord?.dataset.chord), Number(letter?.dataset.position ?? 0))
+})
+
+$('preview').addEventListener('click', event => {
+  const chord = event.target.closest('[data-chord]')
+  const letter = event.target.closest('[data-position]')
+  if (chord || letter) moveLineCursor(Number(chord?.dataset.chord), Number(letter?.dataset.position))
+})
+
+$('line-input').addEventListener('input', () => {
+  clearLineError()
+  updateLinePreview()
+})
+
+$('insert-chords').addEventListener('click', () => {
+  const field = $('line-input')
+  const cursor = field.selectionStart
+  const before = field.value.slice(0, cursor)
+  const opening = before.lastIndexOf('[')
+  let position = cursor + 1
+  if (opening > before.lastIndexOf(']')) {
+    const closing = field.value.indexOf(']', cursor)
+    if (closing === -1) {
+      field.focus()
+      return
+    }
+    const hasChords = Boolean(field.value.slice(opening + 1, closing).trim())
+    if (hasChords) field.setRangeText(' ', closing, closing)
+    position = closing + Number(hasChords)
+  } else {
+    field.setRangeText('[]', cursor, cursor)
+  }
+  field.focus()
+  field.setSelectionRange(position, position)
+  clearLineError()
+  updateLinePreview()
+})
+
+$('cancel').addEventListener('click', () => $('chord-dialog').close())
+
+$('chord-form').addEventListener('submit', event => {
+  event.preventDefault()
+  const {line, draft} = editor
+  if (draft.error) {
+    const error = $('form-error')
+    error.textContent = draft.error
+    error.hidden = false
+    $('line-input').setAttribute('aria-invalid', 'true')
+    $('line-input').focus()
+    return
+  }
+
+  const opts = settings()
+  const text = $('line-input').value
+  $('chord-dialog').close()
+  if (text === formatEditableLine(line, opts)) return
+
+  const existing = new Map()
+  for (const chord of arrangementFor(line, opts).chords) {
+    const key = chord.position + ':' + shownChord(chord, opts)
+    const group = existing.get(key) || []
+    group.push(chord)
+    existing.set(key, group)
+  }
+  const chords = draft.chords.map(chord => {
+    const previous = existing.get(chord.position + ':' + chord.value)?.shift()
+    return {...chord, value:previous?.value ?? chord.value, shift:previous?.shift ?? opts.shift}
+  })
+
+  opts.edits[line.id] = {text, lyrics:draft.lyrics, chords}
+  const oldLine = $('score').querySelector('[data-line="' + line.id + '"]')
+  const newLine = drawLine(line, opts)
+  oldLine.replaceWith(newLine)
+  newLine.querySelector('.line-edit')?.focus({preventScroll:true})
+  storeState('Cifra da linha salva.', activeEvent())
+})
+
+$('export').addEventListener('click', () => {
+  const id = 'advento-' + (globalThis.crypto?.randomUUID?.() || (Date.now() + '-' + Math.random().toString(36).slice(2)))
+  const embedded = JSON.stringify({id,state}).replaceAll('<', '\\u003c')
+  const html = originalHtml.replace(/(<script type="application\/json" id="snapshot">).*?(<\/script>)/s,
+    (_, start, end) => start + embedded + end)
+  const url = URL.createObjectURL(new Blob([html], {type:'text/html;charset=utf-8'}))
+  const link = make('a')
+  link.href = url
+  link.download = 'Cantos_Missa_Advento_Editado.html'
+  document.body.append(link)
+  link.click()
+  link.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+})
+
+const sourceProviders = [
+  {name:'Cifra Club', domains:['cifraclub.com.br','cifraclub.com'], titleIndex:1},
+  {name:'Cifras.com.br', domains:['cifras.com.br'], titleIndex:2},
+  {name:'Letras', domains:['letras.mus.br'], titleIndex:1},
+  {name:'Músicas para Missa', domains:['musicasparamissa.com.br'], titleIndex:1},
+  {name:'Acorde Santo', domains:['acordesanto.com.br'], titleIndex:1},
+  {name:'Ultimate Guitar', domains:['ultimate-guitar.com'], titleIndex:2,
+    suffix:/-(?:chords|tabs|official|ukulele|guitar-pro|bass-tabs)-\d+$/i},
+  {name:'Songsterr', domains:['songsterr.com'], titleIndex:2, suffix:/-tab-s\d+.*$/i},
+  {name:'Chordify', domains:['chordify.net'], titleIndex:-1, suffix:/-chords$/i},
+  {name:'YouTube', domains:['youtube.com','youtu.be'], metadata:'https://www.youtube.com/oembed'},
+  {name:'Spotify', domains:['spotify.com','spotify.link','spoti.fi'], metadata:'https://open.spotify.com/oembed'}
+]
+let editedEventId = null
+let pendingEventDeletion = null
+let completingSong = null
+let linkLookup = 0
+let catalogGroups = []
+let managingCatalog = false
+const eventDateFormat = new Intl.DateTimeFormat('pt-BR', {dateStyle:'short', timeStyle:'short'})
+
+function newId(prefix) {
+  return prefix + '-' + (globalThis.crypto?.randomUUID?.() ||
+    Date.now() + '-' + Math.random().toString(36).slice(2))
+}
+
+function createEvent(name, songIds = [], arrangements = {}) {
+  const now = new Date().toISOString()
+  const event = {id:newId('evento'), name, songIds, index:0, arrangements, createdAt:now, updatedAt:now}
+  state.events.push(event)
+  state.eventId = event.id
+  editing = false
+}
+
+function eventDate(label, value) {
+  const date = typeof value === 'string' ? new Date(value) : null
+  const valid = date && Number.isFinite(date.getTime())
+  const line = make('small', '', label + ' ')
+  if (valid) {
+    const time = make('time', '', eventDateFormat.format(date))
+    time.dateTime = value
+    line.append(time)
+  } else {
+    line.append('sem registro')
+  }
+  return line
+}
+
+function drawEvent() {
+  const select = $('event-select')
+  const hasEvent = Boolean(activeEvent())
+  const options = state.events.map(item => new Option(item.name, item.id))
+  select.replaceChildren(...(options.length ? options : [new Option('Nenhum evento', '')]))
+  select.value = state.eventId ?? ''
+  select.disabled = !hasEvent
+  $('manage-event').hidden = !hasEvent
+  $('add-song').hidden = !hasEvent
+  populateSongNav()
+  drawSong()
+}
+
+function openEventName(id = null) {
+  pauseScroll()
+  const event = state.events.find(item => item.id === id)
+  editedEventId = event?.id ?? null
+  const field = $('event-name')
+  field.setCustomValidity('')
+  field.value = event?.name ?? ''
+  $('event-dialog-title').textContent = event ? 'Renomear evento' : 'Novo evento'
+  $('event-dialog').showModal()
+  field.select()
+}
+
+function drawEventManager() {
+  $('event-manager-empty').hidden = Boolean(state.events.length)
+  const list = $('managed-events')
+  list.replaceChildren()
+  state.events.forEach((event, index) => {
+    const row = make('li')
+    const info = make('div', 'managed-event-info')
+    const count = event.songIds.length
+    const current = event.id === state.eventId ? ' · Selecionado' : ''
+    info.append(make('strong', '', event.name), make('small', '', count + (count === 1 ? ' música' : ' músicas') + current))
+    info.append(eventDate('Criado em', event.createdAt), eventDate('Última alteração', event.updatedAt))
+    const actions = make('span', 'event-actions')
+    for (const [label, action, offset] of [['↑', 'up', -1], ['↓', 'down', 1]]) {
+      const control = button('button', label)
+      control.setAttribute('aria-label', (offset < 0 ? 'Subir ' : 'Descer ') + event.name)
+      control.dataset.action = action
+      control.disabled = !state.events[index + offset]
+      control.addEventListener('click', () => moveManagedEvent(event.id, offset))
+      actions.append(control)
+    }
+    const rename = button('button', 'Renomear')
+    rename.dataset.action = 'rename'
+    rename.setAttribute('aria-label', 'Renomear ' + event.name)
+    rename.addEventListener('click', () => openEventName(event.id))
+    const remove = button('button danger', 'Excluir')
+    remove.setAttribute('aria-label', 'Excluir ' + event.name)
+    remove.addEventListener('click', () => requestEventDeletion(event))
+    actions.append(rename, remove)
+    row.append(info, actions)
+    list.append(row)
+  })
+}
+
+function focusManagedEvent(index, action) {
+  const row = $('managed-events').children[index]
+  const target = row?.querySelector('[data-action=' + action + ']:not(:disabled)') ||
+    row?.querySelector('[data-action=rename]') || $('manager-new-event')
+  target.focus({preventScroll:true})
+}
+
+function moveManagedEvent(id, offset) {
+  const index = state.events.findIndex(event => event.id === id)
+  const destination = index + offset
+  if (index < 0 || !state.events[destination]) return
+  const [event] = state.events.splice(index, 1)
+  state.events.splice(destination, 0, event)
+  drawEvent()
+  drawEventManager()
+  storeState('Ordem dos eventos atualizada.')
+  focusManagedEvent(destination, offset < 0 ? 'up' : 'down')
+}
+
+function requestEventDeletion(event) {
+  pendingEventDeletion = event.id
+  $('delete-event-message').textContent = 'Excluir “' + event.name + '” também remove o repertório e os ajustes deste evento.'
+  $('delete-event-dialog').showModal()
+  $('cancel-delete-event').focus()
+}
+
+function deleteManagedEvent(event) {
+  event.preventDefault()
+  const index = state.events.findIndex(item => item.id === pendingEventDeletion)
+  pendingEventDeletion = null
+  $('delete-event-dialog').close()
+  if (index < 0) return
+  const [removed] = state.events.splice(index, 1)
+  const nextIndex = Math.min(index, state.events.length - 1)
+  if (removed.id === state.eventId) {
+    state.eventId = state.events[nextIndex]?.id ?? null
+    editing = false
+  }
+  drawEvent()
+  drawEventManager()
+  storeState('Evento excluído.')
+  focusManagedEvent(nextIndex, 'rename')
+}
+
+function changeRepertoire(index, swapIndex) {
+  const event = activeEvent()
+  const selectedId = currentSong()?.id
+  if (swapIndex === undefined) {
+    event.songIds.splice(index, 1)
+  } else {
+    const ids = event.songIds
+    const moved = ids[index]
+    ids[index] = ids[swapIndex]
+    ids[swapIndex] = moved
+  }
+  const selectedIndex = event.songIds.indexOf(selectedId)
+  event.index = selectedIndex >= 0 ? selectedIndex : Math.max(0, Math.min(index, event.songIds.length - 1))
+  drawEvent()
+  drawManager()
+  storeState('Repertório atualizado.', event)
+  const target = $('manage-songs').children[swapIndex ?? event.index]
+  const action = swapIndex === undefined ? 'remove' : swapIndex < index ? 'up' : 'down'
+  const preferred = target?.querySelector('[data-action=' + action + ']:not(:disabled)')
+  const focusTarget = preferred || target?.querySelector('[data-action=remove]') || $('manage-add-song')
+  focusTarget.focus({preventScroll:true})
+}
+
+function drawManager() {
+  const {songIds} = activeEvent()
+  $('manage-empty').hidden = Boolean(songIds.length)
+  const list = $('manage-songs')
+  list.replaceChildren()
+  songIds.forEach((id, index) => {
+    const title = dictionary.get(id).title
+    const row = make('li')
+    const actions = make('span', 'event-actions')
+    for (const [label, name, position, action] of [
+      ['↑', 'Subir', index - 1, 'up'],
+      ['↓', 'Descer', index + 1, 'down'],
+      ['Remover', 'Remover', undefined, 'remove']
+    ]) {
+      const control = button('button', label)
+      control.setAttribute('aria-label', name + ' ' + title)
+      control.dataset.action = action
+      control.disabled = position !== undefined && !songIds[position]
+      control.addEventListener('click', () => changeRepertoire(index, position))
+      actions.append(control)
+    }
+    row.append(make('span', '', title), actions)
+    list.append(row)
+  })
+}
+
+function safeSongUrl(input) {
+  const text = input.trim()
+  if (!text) return null
+  try {
+    const url = new URL(/^[a-z][a-z\d+.-]*:/i.test(text) ? text : 'https://' + text)
+    if (!/^https?:$/.test(url.protocol) || url.username || url.password || !url.hostname.includes('.')) return null
+    return url
+  } catch {
+    return null
+  }
+}
+
+function providerFor(url) {
+  return sourceProviders.find(source => source.domains.some(domain =>
+    url.hostname === domain || url.hostname.endsWith('.' + domain)
+  ))
+}
+
+function isLyricsSource(url) {
+  const host = url.hostname.replace(/^www\./, '')
+  return /(^|\/)(letra|letras|lyrics)(\/|$)/i.test(url.pathname) ||
+    /^(letras\.mus\.br|letrascatolicas\.com\.br|vagalume\.com\.br)$/.test(host)
+}
+
+function musicSourceName(url) {
+  const names = {'santoacorde.com':'SantoAcorde', 'cifragora.com':'Cifra Agora', 'angeluscifra.com.br':'Angelus Cifra'}
+  const host = url.hostname.replace(/^www\./, '')
+  return providerFor(url)?.name || names[host] || host
+}
+
+function linkedSongKey(url) {
+  const provider = providerFor(url)
+  const parts = url.pathname.split('/').filter(Boolean)
+  if (provider?.name === 'YouTube') {
+    const id = url.searchParams.get('v') ||
+      (url.hostname === 'youtu.be' ? parts[0] : /^(shorts|live|embed)$/.test(parts[0]) ? parts[1] : '')
+    if (id) return 'youtube:' + id
+  }
+  if (provider?.name === 'Spotify' && parts.includes('track')) {
+    return 'spotify:' + parts[parts.indexOf('track') + 1]
+  }
+  const host = url.hostname.replace(/^www\./, '')
+  if (provider?.name === 'Cifra Club' && parts.at(-1) === 'letra') parts.pop()
+  const query = new URLSearchParams(url.search)
+  for (const name of [...query.keys()]) {
+    if (/^utm_|^(fbclid|gclid|si)$/i.test(name)) query.delete(name)
+  }
+  query.sort()
+  const path = (provider?.name === 'Cifra Club' ? 'cifraclub.com.br' : host) + '/' + parts.join('/')
+  return path + (query.size ? '?' + query : '')
+}
+
+function songFromLink(url) {
+  const key = linkedSongKey(url)
+  for (const song of catalogSongs()) {
+    if (song.sources?.some(([, link]) => {
+      const parsed = safeSongUrl(link)
+      return parsed && linkedSongKey(parsed) === key
+    })) return song
+  }
+  return null
+}
+
+function describeSongLink(url) {
+  const provider = providerFor(url)
+  const parts = url.pathname.split('/').filter(Boolean)
+  const slug = provider?.titleIndex === undefined ? '' : parts.at(provider.titleIndex)
+  let title = ''
+  if (slug && !/^\d+$/.test(slug)) {
+    let words = slug
+    try { words = decodeURIComponent(words) } catch {}
+    if (provider.suffix) words = words.replace(provider.suffix, '')
+    title = words.replace(/[-_]+/g, ' ').trim().replace(/^./u, first => first.toUpperCase())
+  }
+  return {provider, title, existing:songFromLink(url)}
+}
+
+function suggestTitle(title) {
+  const field = $('new-song-title')
+  if (field.value && field.value !== field.dataset.suggested) return
+  field.value = title.trim().slice(0, field.maxLength)
+  field.dataset.suggested = field.value
+}
+
+async function identifySongLink(lookupMetadata) {
+  const request = ++linkLookup
+  const input = $('song-link')
+  const status = $('song-link-status')
+  const raw = input.value
+  const url = safeSongUrl(raw)
+  if (!url) {
+    suggestTitle('')
+    status.textContent = raw.trim() ? 'Informe um endereço de música válido.' : ''
+    return
+  }
+  const {provider, title, existing} = describeSongLink(url)
+  const label = provider?.name || url.hostname
+  const noTitle = 'Informe o título para salvar o link.'
+  if (existing) {
+    suggestTitle(existing.title)
+    status.textContent = label + ' · Já existe no acervo. Você pode reaproveitar a cifra.'
+    return
+  }
+
+  if (title || !lookupMetadata) suggestTitle(title)
+  status.textContent = label + ' · ' + (title ? 'Confira o título e, se quiser, cole a cifra.' : noTitle)
+  if (!lookupMetadata || !provider?.metadata) return
+  status.textContent = label + ' · Buscando o título…'
+  try {
+    const endpoint = new URL(provider.metadata)
+    endpoint.searchParams.set('url', url.href)
+    endpoint.searchParams.set('format', 'json')
+    const response = await fetch(endpoint, {signal:AbortSignal.timeout(4500), credentials:'omit'})
+    if (!response.ok) throw new Error('metadata unavailable')
+    const data = await response.json()
+    if (typeof data.title !== 'string' || !data.title.trim()) throw new Error('missing title')
+    if (request !== linkLookup || input.value !== raw || !$('song-dialog').open) return
+    suggestTitle(data.title)
+    status.textContent = label + ' · Título localizado.'
+  } catch {
+    if (request === linkLookup && input.value === raw && $('song-dialog').open) {
+      status.textContent = label + ' · ' + noTitle
+    }
+  }
+}
+
+function chordTokens(line) {
+  const matches = [...line.matchAll(/\S+/g)]
+  if (matches.length && matches.every(token => /^[A-G]/.test(token[0]) && readChord(token[0]))) return matches
+  return []
+}
+
+function alignPastedChords(chords, lyrics) {
+  let line = ''
+  let previous = 0
+  for (const chord of chords) {
+    const column = Math.min(chord.index, lyrics.length)
+    line += lyrics.slice(previous, column) + '[' + chord[0] + ']'
+    previous = column
+  }
+  return line + lyrics.slice(previous)
+}
+
+function sectionsFromClipboard(text) {
+  if (!text.trim()) return []
+  const source = text.replaceAll('\r\n','\n').replaceAll('\r','\n').replaceAll('\t','    ').split('\n')
+  const sections = []
+  let section = ['']
+  for (let index = 0; index < source.length; index++) {
+    const line = source[index]
+    if (!line.trim()) {
+      if (section.length > 1) {
+        sections.push(section)
+        section = ['']
+      }
+      continue
+    }
+    const heading = line.trim().match(/^\[([^\[\]]+)\]$/)
+    if (heading && /^(Intro|Introdução|Refrão|Verso|Estrofe|Ponte|Solo|Instrumental|Final|Chorus|Verse|Bridge)\b/iu.test(heading[1])) {
+      if (section.length > 1) sections.push(section)
+      section = [heading[1]]
+      continue
+    }
+    const tokens = chordTokens(line)
+    if (tokens.length) {
+      const lyric = source[index + 1]
+      if (lyric?.trim() && !chordTokens(lyric).length && !lyric.includes('[')) {
+        section.push(alignPastedChords(tokens, lyric))
+        index++
+      } else {
+        section.push('[' + line.trim() + ']')
+      }
+    } else {
+      section.push(line)
+    }
+  }
+  if (section.length > 1) sections.push(section)
+  return sections
+}
+
+function withSupplementalLyrics(sections, lyrics) {
+  if (!sections.length) return lyrics
+  return [...sections, ...lyrics.map(([heading, ...lines], index) =>
+    [heading ? 'Letra · ' + heading : index === 0 ? 'Letra' : '', ...lines]
+  )]
+}
+
+function readImportedLine(text) {
+  const lyrics = text.replace(/\[[^\[\]]*\]/g, '')
+  const parsed = parseEditableLine(text, lyrics)
+  if (parsed.error) throw new Error(parsed.error)
+  return {lyrics, text, chords:parsed.chords.map(chord => ({...chord, shift:0}))}
+}
+
+function addSongToEvent(id) {
+  const event = activeEvent()
+  const added = !event.songIds.includes(id)
+  if (added) event.songIds.push(id)
+  event.index = event.songIds.indexOf(id)
+  $('song-dialog').close()
+  drawEvent()
+  storeState('Repertório atualizado.', added ? event : undefined)
+}
+
+function catalogSongs() {
+  const excluded = new Set(state.excludedCatalogIds)
+  return [...dictionary.values()].filter(song => !excluded.has(song.id))
+}
+
+function catalogSignature(song) {
+  return JSON.stringify([song.key, song.capo || 0, song.sections])
+}
+
+function populateCatalog() {
+  const groups = []
+  for (const song of catalogSongs()) {
+    const title = song.title.normalize('NFD').replace(/\p{M}/gu, '')
+      .toLocaleLowerCase('pt-BR').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+    const links = new Set((song.sources || []).map(([, url]) => safeSongUrl(url)).filter(Boolean).map(linkedSongKey))
+    const matches = groups.filter(group => group.titles.has(title) || [...links].some(link => group.links.has(link)))
+    const group = {titles:new Set([title]), links, songs:[song]}
+    for (const match of matches) {
+      for (const alias of match.titles) group.titles.add(alias)
+      for (const link of match.links) group.links.add(link)
+      group.songs.push(...match.songs)
+      groups.splice(groups.indexOf(match), 1)
+    }
+    groups.push(group)
+  }
+
+  const activeIds = new Set(managingCatalog ? [] : activeEvent().songIds)
+  const score = song => Number(hasScoreLyrics(song)) + 2 * Number(Object.values(song.lines).some(line => line.chords.length))
+  catalogGroups = groups.map(group => {
+    const seen = new Set(group.songs.filter(song => activeIds.has(song.id)).map(catalogSignature))
+    const versions = group.songs.sort((a,b) => score(b) - score(a) || (b.sources?.length ?? 0) - (a.sources?.length ?? 0))
+      .filter(song => {
+        const version = catalogSignature(song)
+        if (seen.has(version)) return false
+        seen.add(version)
+        return true
+      })
+    const title = group.songs.reduce((shortest, song) => song.title.length < shortest.length ? song.title : shortest, group.songs[0].title)
+    return {title, versions, songs:group.songs}
+  }).filter(group => group.versions.length).sort((a,b) => a.title.localeCompare(b.title, 'pt-BR'))
+
+  const select = $('catalog-song')
+  select.replaceChildren(...catalogGroups.map(group => new Option(group.title, group.versions[0].id)))
+  select.disabled = !catalogGroups.length
+  $('add-from-catalog').disabled = !catalogGroups.length
+  if (!catalogGroups.length) select.add(new Option(managingCatalog ? 'Acervo vazio' : 'Nenhuma música disponível', ''))
+  drawCatalogVersions()
+}
+
+function drawCatalogVersions() {
+  const versions = catalogGroups.find(group => group.versions[0].id === $('catalog-song').value)?.versions || []
+  $('exclude-catalog-song').disabled = !versions.length
+  $('catalog-version-field').hidden = versions.length < 2
+  $('catalog-version').replaceChildren(...versions.map((song, index) => {
+    const chords = Object.values(song.lines).some(line => line.chords.length)
+    const lyrics = hasScoreLyrics(song)
+    const content = chords && lyrics ? 'Letra e acordes' : chords ? 'Acordes' : lyrics ? 'Letra' : 'Referência'
+    const label = ['Versão ' + (index + 1), content, song.key, song.artist, song.moment].filter(Boolean)
+    return new Option(label.join(' · '), song.id)
+  }))
+}
+
+function setCatalogManagement(enabled) {
+  managingCatalog = enabled
+  $('manage-catalog').textContent = enabled ? 'Voltar para adicionar' : 'Gerenciar acervo'
+  $('add-from-catalog').hidden = enabled
+  $('exclude-catalog-song').hidden = !enabled
+  $('song-form').hidden = enabled
+  $('catalog-status').hidden = true
+  populateCatalog()
+}
+
+function requestCatalogExclusion() {
+  const song = dictionary.get($('catalog-version').value)
+  if (!song) return
+  $('exclude-catalog-message').textContent = 'Retirar esta versão de “' + song.title + '” da lista de músicas disponíveis para adicionar? Os eventos que já usam essa cifra podem continuar a abri-la.'
+  $('exclude-catalog-dialog').showModal()
+  $('cancel-catalog-exclusion').focus()
+}
+
+function excludeCatalogVersion() {
+  const group = catalogGroups.find(item => item.versions[0].id === $('catalog-song').value)
+  const song = dictionary.get($('catalog-version').value)
+  if (!managingCatalog || !group || !song) return
+  const signature = catalogSignature(song)
+  const ids = group.songs.filter(item => catalogSignature(item) === signature).map(item => item.id)
+  state.excludedCatalogIds.push(...ids)
+  storeState()
+  $('exclude-catalog-dialog').close()
+  populateCatalog()
+  $('catalog-status').textContent = 'Versão excluída do acervo.'
+  $('catalog-status').hidden = false
+}
+
+function openSongDialog(song = null) {
+  pauseScroll()
+  completingSong = song
+  ++linkLookup
+  $('song-form').reset()
+  delete $('new-song-title').dataset.suggested
+  $('song-error').hidden = true
+  $('song-link-status').textContent = ''
+  $('catalog-form').hidden = Boolean(song)
+  $('song-link-field').hidden = Boolean(song)
+  $('new-song-title').value = song?.title || ''
+  $('new-song-composer').value = song?.composer || ''
+  $('new-song-moment').value = song?.moment || ''
+  $('new-song-key').value = song?.key || ''
+  const addingLyrics = Boolean(song?.parts.length)
+  $('new-song-key').disabled = addingLyrics
+  $('song-dialog-title').textContent = addingLyrics ? 'Colar letra' : song ? 'Colar cifra' : 'Adicionar música'
+  $('new-song-chart-label').textContent = addingLyrics ? 'Letra' : 'Letra ou cifra (opcional)'
+  $('chart-help').textContent = addingLyrics
+    ? 'A letra será exibida abaixo dos acordes já cadastrados.'
+    : 'Cole uma cifra com os acordes acima da letra ou use colchetes, como [D] antes da sílaba.'
+  $('save-song').textContent = addingLyrics ? 'Salvar letra' : song ? 'Salvar cifra' : 'Adicionar ao evento'
+  setCatalogManagement(false)
+  $('song-dialog').showModal()
+  if (song) $('new-song-chart').focus()
+}
+
+function saveNewSong(event) {
+  event.preventDefault()
+  const error = $('song-error')
+  error.hidden = true
+  const input = $('song-link').value.trim()
+  const url = safeSongUrl(input)
+  const title = $('new-song-title').value.trim()
+  const composer = $('new-song-composer').value.trim()
+  const moment = $('new-song-moment').value.trim()
+  const key = $('new-song-key').value || null
+  if (!title || (input && !url)) {
+    error.textContent = !title ? 'Informe o título da música.' : 'Informe um link válido.'
+    error.hidden = false
+    return
+  }
+  const sections = sectionsFromClipboard($('new-song-chart').value)
+  if (completingSong && !sections.length) {
+    error.textContent = 'Cole a letra ou a cifra para salvar.'
+    error.hidden = false
+    return
+  }
+  const matching = url && songFromLink(url)
+  if (matching && !sections.length && !moment && !key && !composer && title === matching.title) {
+    addSongToEvent(matching.id)
+    return
+  }
+
+  const addingLyrics = Boolean(completingSong?.parts.length)
+  const definition = {
+    id:completingSong?.id ?? newId('musica'),
+    title,
+    moment,
+    composer,
+    key,
+    capo:completingSong?.capo || 0,
+    sources:completingSong?.sources || (url ? [[providerFor(url)?.name || url.hostname, url.href]] : []),
+    sections
+  }
+  for (const field of ['reference', 'lyricsUrl', 'artist', 'credit', 'note']) {
+    if (completingSong?.[field]) definition[field] = completingSong[field]
+  }
+  let prepared
+  try {
+    prepared = prepareSong(definition, readImportedLine)
+    if (addingLyrics) {
+      if (!hasScoreLyrics(prepared)) throw new Error('Cole a letra para completar a música.')
+      definition.sections = withSupplementalLyrics(completingSong.sections, sections)
+      prepared = prepareSong(definition, readImportedLine)
+    }
+  } catch (failure) {
+    error.textContent = failure.message
+    error.hidden = false
+    return
+  }
+  const existing = state.customSongs.findIndex(item => item.id === definition.id)
+  if (existing === -1) {
+    state.customSongs.push(definition)
+  } else {
+    state.customSongs[existing] = definition
+    const now = new Date().toISOString()
+    for (const item of state.events) {
+      if (!addingLyrics) delete item.arrangements[definition.id]
+      if (item.songIds.includes(definition.id)) item.updatedAt = now
+    }
+  }
+  dictionary.set(definition.id, prepared)
+  addSongToEvent(definition.id)
+}
+
+function prepareEvents() {
+  for (const song of state.customSongs) dictionary.set(song.id, prepareSong(song, song.baseCatalog ? readLine : readImportedLine))
+  $('source-providers').textContent = sourceProviders.map(provider => provider.name).join(' · ')
+  $('new-song-key').add(new Option('Definir depois', ''))
+  for (const key of [...majorKeys, ...minorKeys]) $('new-song-key').add(new Option(key, key))
+  $('event-select').addEventListener('change', () => {
+    pauseScroll()
+    state.eventId = $('event-select').value
+    editing = false
+    drawEvent()
+    storeState()
+    window.scrollTo(0, 0)
+  })
+  $('new-event').addEventListener('click', () => openEventName())
+  $('manage-events').addEventListener('click', () => {
+    pauseScroll()
+    drawEventManager()
+    $('event-manager-dialog').showModal()
+  })
+  $('manager-new-event').addEventListener('click', () => openEventName())
+  $('close-event-manager').addEventListener('click', () => $('event-manager-dialog').close())
+  $('cancel-delete-event').addEventListener('click', () => $('delete-event-dialog').close())
+  $('delete-event-form').addEventListener('submit', deleteManagedEvent)
+  $('cancel-event').addEventListener('click', () => $('event-dialog').close())
+  $('event-name').addEventListener('input', () => $('event-name').setCustomValidity(''))
+  $('event-form').addEventListener('submit', event => {
+    event.preventDefault()
+    const field = $('event-name')
+    const name = field.value.trim()
+    if (!name) {
+      field.setCustomValidity('Informe o nome do evento.')
+      field.reportValidity()
+      return
+    }
+    const index = state.events.findIndex(item => item.id === editedEventId)
+    const existing = state.events[index]
+    const renamed = existing && existing.name !== name
+    if (existing) existing.name = name
+    else createEvent(name)
+    $('event-dialog').close()
+    drawEvent()
+    storeState('Evento salvo.', renamed ? existing : undefined)
+    const manager = $('event-manager-dialog')
+    if (manager.open && index >= 0) {
+      drawEventManager()
+      focusManagedEvent(index, 'rename')
+    } else {
+      if (manager.open) manager.close()
+      $('event-select').focus({preventScroll:true})
+    }
+  })
+
+  $('manage-event').addEventListener('click', () => {
+    pauseScroll()
+    drawManager()
+    $('manage-dialog').showModal()
+  })
+  $('close-manager').addEventListener('click', () => $('manage-dialog').close())
+  $('manage-add-song').addEventListener('click', () => {
+    $('manage-dialog').close()
+    openSongDialog()
+  })
+  $('add-song').addEventListener('click', () => openSongDialog())
+  $('empty-add-song').addEventListener('click', () => openSongDialog())
+  $('complete-chart').addEventListener('click', () => openSongDialog(currentSong()))
+  $('complete-lyrics').addEventListener('click', () => openSongDialog(currentSong()))
+  $('cancel-song').addEventListener('click', () => $('song-dialog').close())
+  $('identify-link').addEventListener('click', () => identifySongLink(true))
+  $('song-link').addEventListener('input', () => { ++linkLookup })
+  $('song-link').addEventListener('change', () => identifySongLink(false))
+  $('catalog-song').addEventListener('change', drawCatalogVersions)
+  $('manage-catalog').addEventListener('click', () => setCatalogManagement(!managingCatalog))
+  $('exclude-catalog-song').addEventListener('click', requestCatalogExclusion)
+  $('cancel-catalog-exclusion').addEventListener('click', () => $('exclude-catalog-dialog').close())
+  $('confirm-catalog-exclusion').addEventListener('click', excludeCatalogVersion)
+  $('catalog-form').addEventListener('submit', event => {
+    event.preventDefault()
+    const id = $('catalog-version').value
+    if (!managingCatalog && id) addSongToEvent(id)
+  })
+  $('song-form').addEventListener('submit', saveNewSong)
+  drawEvent()
+}
+const promptFormat = 'cantos-evento-v1'
+const promptExample = {
+  formato:promptFormat,
+  evento:'Missa do dia X',
+  musicas:[
+    {
+      titulo:'Título da música',
+      compositor:'',
+      interprete:'',
+      momento:'Entrada',
+      tom:'D',
+      capotraste:0,
+      links:['https://exemplo.com/cifra'],
+      referencia:'https://exemplo.com/cifra',
+      link_letra:'',
+      letra:'',
+      observacao:'',
+      cifra:'[D]Primeira linha de exemplo\n[G]Segunda linha de exemplo'
+    }
+  ]
+}
+const eventImportPrompt = [
+  'Organize os prints, textos e links que eu enviar em um repertório para um evento. A resposta será colada no meu HTML de cifras.',
+  'Use o nome de evento que eu informar. Se eu não informar o nome, use o que estiver claro no material ou escreva “Novo evento”.',
+  'Crie uma entrada para cada música, na ordem indicada. O objetivo é ter a letra e os acordes juntos na tela. Preserve toda a letra enviada nos prints, textos ou anexos, inclusive estrofes, refrões e repetições. Mantenha os momentos, como Entrada, Ofertório e Comunhão.',
+  'Identifique a música e o intérprete de cada link. Se o material tiver só um link de vídeo, só o nome ou só a letra, pesquise pelo título e pelo intérprete junto com “cifra” ou “acordes”. Consulte fontes como Cifra Club, Cifras.com.br, Músicas para Missa e Acorde Santo. Preserve os links que eu enviei e inclua o link da cifra que você de fato consultou.',
+  'Informe compositor e intérprete em campos separados quando tiver confirmação. Coloque a URL direta da cifra consultada em referencia e a URL da página da letra em link_letra. Preserve os vídeos e demais links originais em links. Informe o tom das posições dos acordes, como D, Bb, Em ou F#m, e o capotraste se confirmado. Se o tom for da referência e não da gravação enviada, registre isso em observacao.',
+  'Em cifra, escreva a letra completa que você puder usar com os acordes confirmados antes das sílabas, no formato [D]Palavra. Use [C     D] para espaçar acordes no mesmo ponto e [Verso] ou [Refrão] em linhas próprias. Se não conseguir alinhar com segurança, coloque a letra disponível em letra e o guia de acordes em cifra. Se só houver a letra disponível, preserve-a em letra. Deixe os dois campos separados apenas quando o alinhamento estiver pendente.',
+  'Procure a página da letra também quando eu enviar somente um vídeo. Quando você não puder obter ou reproduzir a letra, preencha link_letra com a fonte consultada e indique “letra pendente” em observacao. Trate acordes por seção como alternativa apenas para esse caso. Antes de responder, confira se alguma letra que eu enviei ficou de fora do JSON. Não invente texto, autoria, acordes ou links.',
+  'Antes de gerar o JSON, confira se todos os cantos têm uma cifra confiável. Se não encontrar a cifra de algum canto, ou se tiver dúvida sobre a versão, reúna as pendências em uma única mensagem com os títulos e pergunte se posso enviar um link, um print ou a cifra em texto. Aguarde minha resposta antes de entregar o JSON. Só prossiga com uma cifra pendente se eu autorizar explicitamente. Nesse caso, registre a pendência em observacao.',
+  'Quando todas as pendências de cifra estiverem resolvidas ou autorizadas, entregue somente um objeto JSON válido em um bloco de código. Use as chaves e os tipos do exemplo. Use strings vazias para dados desconhecidos, [] para links ausentes, null para capotraste desconhecido e \\n dentro de cifra ou letra para preservar as quebras de linha. Não inclua a música de exemplo.',
+  JSON.stringify(promptExample, null, 2)
+].join('\n\n')
+let pendingPromptImport = null
+
+function parsePromptResponse(text) {
+  const source = text.trim()
+  if (!source) throw new Error('Cole a resposta da IA para conferir o evento.')
+  const blocks = [...source.matchAll(/```[^\r\n]*\r?\n([\s\S]*?)```/g)].map(block => block[1].trim())
+  const start = source.indexOf('{')
+  const end = source.lastIndexOf('}')
+  const candidates = [source, ...blocks]
+  if (start >= 0 && end > start) candidates.push(source.slice(start, end + 1))
+  for (const candidate of candidates) {
+    let parsed
+    try { parsed = JSON.parse(candidate) } catch { continue }
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed) &&
+        ('evento' in parsed || 'musicas' in parsed)) return parsed
+  }
+  throw new Error('Não encontrei um JSON válido do evento. Cole o bloco completo que a IA devolveu, incluindo as chaves { }.')
+}
+
+function importText(value, field, required = false) {
+  if (value == null && !required) return ''
+  if (typeof value !== 'string' || (required && !value.trim())) {
+    throw new Error('Informe ' + field + ' em texto.')
+  }
+  return value.trim()
+}
+
+function importKey(value) {
+  const text = importText(value, 'o tom')
+  if (!text) return null
+  const match = text.replaceAll('♭','b').replaceAll('♯','#').match(/^([A-Ga-g][#b]?)(m?)$/)
+  if (!match) throw new Error('Use um tom como D, Bb ou Em.')
+  const key = match[1][0].toUpperCase() + match[1].slice(1) + match[2]
+  const keys = match[2] ? minorKeys : majorKeys
+  return keys.includes(key) ? key : keys.find(item => noteIndex(item) === noteIndex(key))
+}
+
+function importCapo(value) {
+  if (value == null || value === '') return null
+  const fret = typeof value === 'string' && /^\d+$/.test(value.trim()) ? Number(value) : value
+  if (!Number.isInteger(fret) || fret < 0 || fret > 12) throw new Error('Informe uma casa de capotraste de 0 a 12 ou deixe em branco.')
+  return fret
+}
+
+function importLinks(item) {
+  const values = item.links ?? (item.link ? [item.link] : [])
+  const links = typeof values === 'string' ? [values] : values
+  if (!Array.isArray(links) || links.some(link => typeof link !== 'string')) {
+    throw new Error('Use uma lista de endereços no campo links.')
+  }
+  return links.filter(link => link.trim()).map(link => {
+    const url = safeSongUrl(link)
+    if (!url) throw new Error('Confira o endereço “' + link + '”.')
+    return url
+  })
+}
+
+function importOptionalUrl(value, field) {
+  const text = importText(value, field)
+  if (!text) return null
+  const url = safeSongUrl(text)
+  if (!url) throw new Error('Confira o endereço no campo ' + field + '.')
+  return url
+}
+
+function catalogSongByTitle(title) {
+  const normalize = value => value.normalize('NFD').replace(/\p{M}/gu, '')
+    .toLocaleLowerCase('pt-BR').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+  const name = normalize(title)
+  const matches = catalogSongs().filter(song => normalize(song.title) === name)
+  return matches.length === 1 ? matches[0] : null
+}
+
+function preparePromptSong(item, usedIds) {
+  if (!item || typeof item !== 'object' || Array.isArray(item)) throw new Error('Use um objeto para cada música.')
+  const title = importText(item.titulo, 'o título', true)
+  const composer = importText(item.compositor, 'o compositor')
+  const artist = importText(item.interprete, 'o intérprete')
+  const moment = importText(item.momento, 'o momento')
+  const note = importText(item.observacao, 'a observação')
+  const key = importKey(item.tom)
+  const capo = importCapo(item.capotraste)
+  const urls = importLinks(item)
+  const referenceUrl = importOptionalUrl(item.referencia, 'referencia')
+  const lyricsUrl = importOptionalUrl(item.link_letra, 'link_letra')
+  const chart = item.cifra ?? ''
+  if (typeof chart !== 'string') throw new Error('Use texto no campo cifra.')
+  const supplemental = item.letra ?? ''
+  if (typeof supplemental !== 'string') throw new Error('Use texto no campo letra.')
+  const normalizeLyrics = text => text.replace(/\[[^\[\]]*\]/g, '').replace(/\s+/g, ' ').trim()
+  const inlineSections = sectionsFromClipboard(chart)
+  const lyricSections = normalizeLyrics(chart) === normalizeLyrics(supplemental) ? [] : sectionsFromClipboard(supplemental)
+  const sections = withSupplementalLyrics(inlineSections, lyricSections)
+  let reference = null
+  const songLinks = [referenceUrl, ...urls].filter(Boolean)
+  if (!sections.length) reference = songLinks.length ? songLinks.map(songFromLink).find(Boolean) : catalogSongByTitle(title)
+
+  const sources = [...(reference?.sources ?? [])]
+  const sourceKey = url => isLyricsSource(url) || url.href === lyricsUrl?.href ? 'letra:' + url.href : linkedSongKey(url)
+  const sourceKeys = new Set(sources.map(([, link]) => safeSongUrl(link)).filter(Boolean).map(sourceKey))
+  for (const url of [...songLinks, lyricsUrl].filter(Boolean)) {
+    const key = sourceKey(url)
+    if (sourceKeys.has(key)) continue
+    sources.push([url.href === lyricsUrl?.href || isLyricsSource(url) ? 'Letra' : musicSourceName(url), url.href])
+    sourceKeys.add(key)
+  }
+
+  const songMoment = moment || reference?.moment || ''
+  const mayReuse = reference && !usedIds.has(reference.id) && title === reference.title &&
+    songMoment === (reference.moment || '') && sources.length === (reference.sources?.length ?? 0) &&
+    (!note || note === reference.note) &&
+    (!composer || composer === reference.composer) && (!artist || artist === reference.artist) &&
+    (!referenceUrl || referenceUrl.href === reference.reference) && (!lyricsUrl || lyricsUrl.href === reference.lyricsUrl) &&
+    (reference.parts.length || ((!key || key === reference.key) && (capo == null || capo === (reference.capo || 0))))
+  let definition = null
+  let prepared = reference
+  if (!mayReuse) {
+    definition = {
+      id:newId('musica'),
+      title,
+      moment:songMoment,
+      composer:composer || reference?.composer || '',
+      artist:artist || reference?.artist || '',
+      reference:referenceUrl?.href || reference?.reference || '',
+      lyricsUrl:lyricsUrl?.href || reference?.lyricsUrl || '',
+      key:reference?.key ?? key,
+      capo:reference?.parts.length ? reference.capo || 0 : capo ?? reference?.capo ?? 0,
+      sources,
+      sections:reference?.sections ?? sections
+    }
+    if (reference?.credit) definition.credit = reference.credit
+    if (note || reference?.note) definition.note = note || reference.note
+    prepared = prepareSong(definition, readImportedLine)
+  }
+
+  const targetKey = key ?? prepared.key
+  const shift = targetKey && prepared.key ? mod(noteIndex(targetKey) - noteIndex(prepared.key)) : 0
+  const arrangement = {key:targetKey, shift, capo:capo ?? prepared.capo ?? 0, edits:{}}
+  const lines = Object.values(prepared.lines)
+  const hasChords = lines.some(line => line.chords.length)
+  const hasLyrics = hasScoreLyrics(prepared)
+  const content = hasChords ? 'Cifra' : 'Letra'
+  const description = sections.length ? hasChords && !hasLyrics ? 'Acordes por seção' : content + ' incluída' :
+    reference?.parts.length ? content + ' do acervo' :
+    sources.length ? 'Link de referência' : 'Cifra pendente'
+  usedIds.add(prepared.id)
+  return {prepared, definition, arrangement, description, hasLyrics}
+}
+
+function planPromptImport(text) {
+  const data = parsePromptResponse(text)
+  if (data.formato != null && data.formato !== promptFormat) {
+    throw new Error('Use o formato ' + promptFormat + ' do prompt acima.')
+  }
+  const name = importText(data.evento, 'o nome do evento', true)
+  if (!Array.isArray(data.musicas) || data.musicas.length === 0) {
+    throw new Error('Inclua pelo menos uma música na lista musicas.')
+  }
+  const ids = new Set()
+  const items = data.musicas.map((item, position) => {
+    try {
+      return preparePromptSong(item, ids)
+    } catch (error) {
+      const title = typeof item?.titulo === 'string' && item.titulo.trim() ? ' (' + item.titulo.trim() + ')' : ''
+      throw new Error('Música ' + (position + 1) + title + ' · ' + error.message)
+    }
+  })
+  return {name, items}
+}
+
+function clearPromptReview() {
+  pendingPromptImport = null
+  $('prompt-error').hidden = true
+  $('prompt-review').hidden = true
+  $('create-prompt-event').hidden = true
+}
+
+function reviewPromptImport(event) {
+  event.preventDefault()
+  clearPromptReview()
+  try {
+    pendingPromptImport = planPromptImport($('prompt-response').value)
+  } catch (error) {
+    $('prompt-error').textContent = error.message
+    $('prompt-error').hidden = false
+    return
+  }
+
+  const {name, items} = pendingPromptImport
+  $('prompt-event-name').textContent = name
+  $('prompt-song-count').textContent = items.length + (items.length === 1 ? ' música' : ' músicas')
+  const withLyrics = items.filter(item => item.hasLyrics).length
+  $('prompt-lyrics-count').textContent = withLyrics + ' de ' + items.length + ' com letra' +
+    (withLyrics < items.length ? ' · ' + (items.length - withLyrics) + ' com letra pendente' : '')
+  const list = $('prompt-song-list')
+  list.replaceChildren()
+  for (const {prepared, arrangement, description, hasLyrics} of items) {
+    const details = [prepared.moment, arrangement.key, arrangement.capo ? 'Capotraste ' + arrangement.capo : '', description,
+      hasLyrics ? '' : 'Letra pendente'].filter(Boolean)
+    const row = make('li', '', prepared.title)
+    row.append(make('small', '', details.join(' · ')))
+    if (prepared.note && description !== 'Cifra do acervo') row.append(make('small', '', prepared.note))
+    list.append(row)
+  }
+  $('prompt-copy-details').open = false
+  $('prompt-review').hidden = false
+  $('create-prompt-event').hidden = false
+  $('prompt-event-name').scrollIntoView({block:'nearest'})
+}
+
+function commitPromptImport() {
+  if (!pendingPromptImport) return
+  const {name, items} = pendingPromptImport
+  const songIds = []
+  const arrangements = {}
+  for (const {definition, prepared, arrangement} of items) {
+    if (definition) {
+      state.customSongs.push(definition)
+      dictionary.set(prepared.id, prepared)
+    }
+    songIds.push(prepared.id)
+    arrangements[prepared.id] = arrangement
+  }
+  createEvent(name, songIds, arrangements)
+  $('prompt-response').value = ''
+  clearPromptReview()
+  $('prompt-dialog').close()
+  drawEvent()
+  storeState('Evento criado com ' + items.length + (items.length === 1 ? ' música.' : ' músicas.'))
+  $('event-select').focus({preventScroll:true})
+  window.scrollTo(0, 0)
+}
+
+async function copyEventPrompt() {
+  const prompt = $('prompt-text')
+  const status = $('prompt-copy-status')
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error()
+    await navigator.clipboard.writeText(prompt.value)
+  } catch {
+    prompt.focus()
+    prompt.select()
+    try {
+      if (!document.execCommand('copy')) throw new Error()
+    } catch {
+      status.textContent = 'Texto selecionado. Use a opção Copiar do dispositivo.'
+      return
+    }
+  }
+  status.textContent = 'Prompt copiado.'
+}
+
+function preparePromptImport() {
+  $('prompt-text').value = eventImportPrompt
+  $('prompt-import').addEventListener('click', () => {
+    pauseScroll()
+    clearPromptReview()
+    $('prompt-copy-status').textContent = ''
+    $('prompt-copy-details').open = true
+    $('prompt-dialog').showModal()
+  })
+  $('copy-import-prompt').addEventListener('click', copyEventPrompt)
+  $('cancel-prompt').addEventListener('click', () => $('prompt-dialog').close())
+  $('prompt-response').addEventListener('input', clearPromptReview)
+  $('prompt-form').addEventListener('submit', reviewPromptImport)
+  $('create-prompt-event').addEventListener('click', commitPromptImport)
+}
+let lanRevision = lanSession.revision ?? 0
+let pendingLanState = null
+let lanSaveTimer = null
+let lanSaving = false
+let lanConflict = false
+
+function lanStatus(message) {
+  $('lan-status').textContent = message
+}
+
+function queueLanSave() {
+  if (lanConflict) return
+  pendingLanState = JSON.stringify(state)
+  if (!lanSaving && lanSaveTimer === null) lanSaveTimer = setTimeout(saveLanState, 150)
+}
+
+async function saveLanState() {
+  lanSaveTimer = null
+  const pending = pendingLanState
+  pendingLanState = null
+  lanSaving = true
+  let retryDelay = 150
+  try {
+    const response = await fetch('/estado', {
+      method:'PUT',
+      headers:{'Content-Type':'application/json', 'X-Cifras-Key':lanSession.key},
+      body:'{"revision":' + lanRevision + ',"state":' + pending + '}'
+    })
+    if (response.status === 409) {
+      lanConflict = true
+      lanStatus('Outra aba salvou alterações. Reabra o editor para sincronizar.')
+      return
+    }
+    if (!response.ok) throw new Error('save failed')
+    lanRevision = (await response.json()).revision
+    lanStatus('Alterações compartilhadas')
+  } catch {
+    pendingLanState ??= pending
+    retryDelay = 1800
+    lanStatus('Aguardando o servidor local…')
+  } finally {
+    lanSaving = false
+    if (pendingLanState && !lanConflict) lanSaveTimer = setTimeout(saveLanState, retryDelay)
+  }
+}
+
+function applySharedRepertoire(incoming) {
+  const previous = activeEvent()
+  const selectedId = currentSong()?.id
+  const shared = incoming.events[0]
+  const sameEvent = previous?.id === shared?.id
+  const signature = (event, customSongs) => JSON.stringify([
+    event?.name, event?.songIds, event?.arrangements, customSongs
+  ])
+  if (sameEvent && signature(previous, state.customSongs) === signature(shared, incoming.customSongs)) return
+  for (const song of state.customSongs) dictionary.delete(song.id)
+  state.customSongs = incoming.customSongs
+  for (const song of state.customSongs) dictionary.set(song.id, prepareSong(song, song.baseCatalog ? readLine : readImportedLine))
+  state.events = incoming.events
+  state.eventId = shared?.id ?? null
+  if (sameEvent && shared) {
+    const position = shared.songIds.indexOf(selectedId)
+    shared.index = position >= 0 ? position : Math.min(previous.index, Math.max(0, shared.songIds.length - 1))
+  }
+  if ((!sameEvent || !currentSong()) && focusStart) leaveFocus()
+  if (!sameEvent || currentSong()?.id !== selectedId) pauseScroll()
+  drawEvent()
+  if (!sameEvent) window.scrollTo(0,0)
+}
+
+async function readLanState() {
+  try {
+    const response = await fetch('/estado?desde=' + lanRevision, {cache:'no-store'})
+    if (response.status !== 204) {
+      if (!response.ok) throw new Error('read failed')
+      const update = await response.json()
+      if (update.state) applySharedRepertoire(update.state)
+      lanRevision = update.revision
+    }
+    lanStatus('Acompanhando ao vivo · leitura')
+  } catch {
+    lanStatus('Conexão interrompida · reconectando…')
+  }
+  setTimeout(readLanState, 1500)
+}
+
+function drawLanLink() {
+  const address = $('lan-ip').value.trim()
+  const parts = address.split('.')
+  const valid = parts.length === 4 && parts.every(part => /^\d{1,3}$/.test(part) && Number(part) <= 255)
+  $('lan-url').value = valid ? 'http://' + parts.map(Number).join('.') + ':' + lanSession.port + '/' : ''
+  $('lan-copy').disabled = !valid
+}
+
+function prepareLan() {
+  if (lanSession.role === 'standalone') return
+  $('lan-status').hidden = false
+  $('save-note').hidden = true
+  if (lanSession.role === 'viewer') {
+    document.body.classList.add('lan-viewer')
+    lanStatus('Acompanhando ao vivo · leitura')
+    readLanState()
+    return
+  }
+
+  lanStatus('Editor da rede local')
+  if (!lanSession.initialized) queueLanSave()
+  $('lan-share').hidden = false
+  $('lan-share').addEventListener('click', () => {
+    $('lan-ip').value ||= lanSession.addresses[0] || ''
+    $('lan-link-status').textContent = ''
+    drawLanLink()
+    $('lan-dialog').showModal()
+  })
+  $('lan-close').addEventListener('click', () => $('lan-dialog').close())
+  $('lan-ip').addEventListener('input', drawLanLink)
+  $('lan-copy').addEventListener('click', async () => {
+    const field = $('lan-url')
+    try {
+      await navigator.clipboard.writeText(field.value)
+      $('lan-link-status').textContent = 'Link copiado.'
+    } catch {
+      field.focus()
+      field.select()
+      $('lan-link-status').textContent = 'Selecione Copiar no navegador.'
+    }
+  })
+}
+function prepareAppearance() {
+  const preferenceKey = 'cantos-missa/aparencia-v1'
+  const themes = {claro:'theme-light', escuro:'theme-dark'}
+  const paletteField = $('reading-palette')
+  const validPalettes = new Set([...paletteField.options].map(option => option.value))
+  const previous = readPreferences()
+  const appearance = {
+    theme:previous.theme === 'claro' || previous.theme === 'escuro' ? previous.theme
+      : matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro',
+    palettes:{
+      claro:validPalettes.has(previous.palettes?.claro) ? previous.palettes.claro : 'neutra',
+      escuro:validPalettes.has(previous.palettes?.escuro) ? previous.palettes.escuro : 'neutra'
+    }
+  }
+
+  function readPreferences() {
+    try {
+      return JSON.parse(localStorage.getItem(preferenceKey) || '{}') ?? {}
+    } catch {
+      return {}
+    }
+  }
+
+  function renderAppearance() {
+    const {theme, palettes} = appearance
+    document.documentElement.dataset.theme = theme
+    document.documentElement.dataset.palette = palettes[theme]
+    document.querySelector('meta[name="theme-color"]').content = theme === 'escuro' ? '#0e161b' : '#edf3f4'
+    for (const [name, id] of Object.entries(themes)) {
+      $(id).setAttribute('aria-pressed', String(name === theme))
+    }
+    paletteField.value = palettes[theme]
+  }
+
+  function updateAppearance() {
+    renderAppearance()
+    try {
+      localStorage.setItem(preferenceKey, JSON.stringify(appearance))
+    } catch {
+      // A aparência continua aplicada enquanto esta página estiver aberta.
+    }
+  }
+
+  for (const [theme, id] of Object.entries(themes)) {
+    $(id).addEventListener('click', () => {
+      appearance.theme = theme
+      updateAppearance()
+    })
+  }
+  paletteField.addEventListener('change', () => {
+    appearance.palettes[appearance.theme] = paletteField.value
+    updateAppearance()
+  })
+  $('appearance-open').addEventListener('click', () => $('appearance-dialog').showModal())
+  $('appearance-close').addEventListener('click', () => $('appearance-dialog').close())
+  renderAppearance()
+}
+const cloud = lanSession.cloud
+const cloudParams = new URLSearchParams(location.search)
+const cloudHome = new URL("./",location.href)
+const sharePattern = /^[a-f0-9]{32}$/
+let cloudDraft = null
+let cloudSaved = null
+let cloudDirty = false
+let cloudWriting = false
+let cloudBlocked = false
+let cloudTimer = 0
+let liveChange = null
+
+function parseCloudState(text) {
+  const value = JSON.parse(text)
+  const object = obj => obj && typeof obj === 'object' && !Array.isArray(obj)
+  if (!object(value) || !Array.isArray(value.events) || !Array.isArray(value.customSongs) ||
+      !value.events.every(event => object(event) && typeof event.id === 'string' &&
+        typeof event.name === 'string' && Array.isArray(event.songIds) &&
+        event.songIds.every(id => typeof id === 'string') && object(event.arrangements)) ||
+      !value.customSongs.every(song => object(song) && typeof song.id === 'string' &&
+        typeof song.title === 'string' && Array.isArray(song.sections) &&
+        song.sections.every(section => Array.isArray(section) && section.every(line => typeof line === 'string')))) {
+    throw new Error('O arquivo não tem um repertório válido.')
+  }
+  const ids = new Set([...songs, ...value.customSongs].map(song => song.id))
+  for (const event of value.events) {
+    if (event.songIds.some(id => !ids.has(id))) {
+      throw new Error('O backup também precisa do catálogo original. Selecione os dois arquivos juntos.')
+    }
+    event.index = Math.max(0, Math.min(Number(event.index) || 0, event.songIds.length - 1))
+  }
+  return value
+}
+
+function loadCloudDraft(value) {
+  const {events, customSongs, eventId, excludedCatalogIds, scrollSpeed, fontSize} = value
+  for (const song of state.customSongs) dictionary.delete(song.id)
+  Object.assign(state, {
+    events, customSongs,
+    eventId:events.some(event => event.id === eventId) ? eventId : events[0]?.id ?? null,
+    excludedCatalogIds:Array.isArray(excludedCatalogIds) ? excludedCatalogIds : [],
+    scrollSpeed:scrollSpeeds[scrollSpeed] ? scrollSpeed : 2,
+    fontSize:Number.isInteger(fontSize) && fontSize >= 70 && fontSize <= 180 ? fontSize : 100
+  })
+  for (const song of customSongs) dictionary.set(song.id, prepareSong(song, song.baseCatalog ? readLine : readImportedLine))
+  editing = false
+  pauseScroll()
+  drawEvent()
+  $('scroll-speed').value = state.scrollSpeed
+  drawFontSize()
+}
+
+function sharedCloudEvent(id) {
+  const event = state.events.find(item => item.id === id)
+  if (!event) return null
+  const included = new Set(event.songIds)
+  return JSON.stringify({
+    eventId:id,
+    events:[{
+      id, name:event.name, index:0, songIds:event.songIds,
+      arrangements:Object.fromEntries(Object.entries(event.arrangements).filter(([song]) => included.has(song)))
+    }],
+    customSongs:state.customSongs.filter(song => included.has(song.id))
+  })
+}
+
+function queueCloudSave() {
+  if (!cloudDraft) return
+  cloudDirty = true
+  if (cloudBlocked || cloudWriting) return
+  clearTimeout(cloudTimer)
+  lanStatus('Salvando na nuvem…')
+  cloudTimer = setTimeout(writeCloud, 450)
+}
+
+function showCloudInvite() {
+  const token = cloudSaved?.token
+  const url = new URL(cloudHome)
+  if (token) url.searchParams.set('repertorio', token)
+  $('cloud-link').value = token ? url.href : ''
+  $('cloud-copy').disabled = !token
+  $('cloud-stop').disabled = !token || cloudBlocked || cloudWriting
+  $('cloud-publish').disabled = !activeEvent() || cloudBlocked || cloudWriting
+  const event = state.events.find(item => item.id === cloudSaved?.publishedId)
+  $('cloud-sharing-status').textContent = event
+    ? 'Publicado agora: ' + event.name
+    : 'Nenhum evento publicado.'
+}
+
+async function writeCloud() {
+  if (!cloudDirty || cloudWriting || cloudBlocked) return
+  cloudWriting = true
+  cloudDirty = false
+  const change = liveChange
+  liveChange = null
+  const revision = cloudSaved?.revision ?? 0
+  const id = change?.type === 'stop' ? '' : change?.id ?? cloudSaved?.publishedId ?? ''
+  const shared = id ? sharedCloudEvent(id) : null
+  const token = shared ? cloudSaved?.token ||
+    crypto.randomUUID().replaceAll('-', '') : ''
+  const next = {
+    revision:revision + 1,
+    draft:JSON.stringify(state),
+    ...(token ? {token, publishedId:id, live:{[token]:shared}} : {})
+  }
+  let retry = 450
+  try {
+    if (new Blob([next.draft]).size > 6000000 || (shared && new Blob([shared]).size > 3000000)) {
+      throw new Error('tamanho')
+    }
+    const result = await cloudDraft.update(current => {
+      if (current && current.revision !== revision) return
+      return next
+    })
+    if (!result.committed) {
+      cloudBlocked = true
+      cloudDirty = true
+      lanStatus('Outra aba salvou primeiro. Baixe uma cópia das suas alterações antes de recarregar.')
+      return
+    }
+    cloudSaved = result.snapshot.val()
+    lanStatus(cloudSaved.token ? 'Salvo · repertório ao vivo' : 'Salvo na nuvem')
+  } catch (error) {
+    cloudDirty = true
+    liveChange ??= change
+    if (error.message === 'tamanho' || /permission.denied/i.test(error.code ?? error.message)) {
+      cloudBlocked = true
+      lanStatus(error.message === 'tamanho' ? 'Repertório acima do limite. Baixe uma cópia e reduza o tamanho.' :
+        'O Firebase recusou a gravação. Baixe uma cópia antes de sair.')
+    } else {
+      retry = 2500
+      lanStatus('Conexão interrompida · tentando salvar novamente…')
+    }
+  } finally {
+    cloudWriting = false
+    showCloudInvite()
+    if (cloudDirty && !cloudBlocked) cloudTimer = setTimeout(writeCloud, retry)
+  }
+}
+
+async function startCloud() {
+  $('lan-status').hidden = false
+  $('save-note').hidden = true
+  const gate = $('cloud-gate')
+  const viewer = lanSession.role === 'viewer'
+  const fail = message => {
+    lanStatus(message)
+    $('cloud-gate-status').textContent = message
+  }
+  if (viewer) {
+    document.body.classList.add('lan-viewer')
+    applySharedRepertoire({events:[], customSongs:[]})
+    lanStatus('Conectando ao repertório…')
+  } else {
+    gate.showModal()
+    gate.addEventListener('cancel', event => event.preventDefault())
+  }
+
+  try {
+    const {ownerUid, editorEmailHash, firebase} = JSON.parse($('firebase-config').textContent)
+    if ((!ownerUid && !editorEmailHash) || !firebase?.databaseURL || !firebase.apiKey) throw new Error('configuração pendente')
+    const sdk = 'https://www.gstatic.com/firebasejs/12.12.1/firebase-'
+    const [appModule, db] = await Promise.all([import(sdk + 'app.js'), import(sdk + 'database.js')])
+    const app = appModule.initializeApp(firebase)
+    const database = db.getDatabase(app)
+    const root = 'repertorios/' + (ownerUid || 'editor')
+    if (viewer) {
+      const token = cloudParams.get('repertorio')
+      if (!sharePattern.test(token)) return fail('Link de repertório inválido.')
+      db.onValue(db.ref(database, '.info/connected'), snapshot => {
+        if (!snapshot.val()) lanStatus('Conectando ao repertório…')
+      })
+      db.onValue(db.ref(database, root + '/live/' + token), snapshot => {
+        try {
+          applySharedRepertoire(snapshot.exists()
+            ? parseCloudState(snapshot.val()) : {events:[], customSongs:[]})
+          lanStatus(snapshot.exists() ? 'Acompanhando ao vivo · leitura' : 'Repertório indisponível neste link.')
+        } catch {
+          fail('O repertório recebido está inválido.')
+        }
+      }, () => {
+        applySharedRepertoire({events:[], customSongs:[]})
+        fail('Repertório indisponível neste link.')
+      })
+      return
+    }
+
+    const authModule = await import(sdk + 'auth.js')
+    const auth = authModule.getAuth(app)
+    const form = $('cloud-login')
+    form.hidden = false
+    const validEditorEmail = async email => {
+      const bytes = new TextEncoder().encode(email.trim().toLowerCase())
+      const digest = await crypto.subtle.digest('SHA-256', bytes)
+      return Array.from(new Uint8Array(digest), value => value.toString(16).padStart(2, '0')).join('') === editorEmailHash
+    }
+    const signInUrl = location.href
+    const emailLink = editorEmailHash && authModule.isSignInWithEmailLink(auth, signInUrl)
+    const emailField = $('cloud-email')
+    const enter = $('cloud-enter')
+    const emailStorageKey = 'cantos-firebase-email'
+    async function openEmailLink(email) {
+      await authModule.signInWithEmailLink(auth, email, signInUrl)
+      history.replaceState(null, '', cloudHome)
+      try { localStorage.removeItem(emailStorageKey) } catch {}
+    }
+    if (editorEmailHash) {
+      $('cloud-password').parentElement.hidden = true
+      $('cloud-password').required = false
+      enter.textContent = emailLink ? 'Concluir entrada' : 'Enviar link de entrada'
+      $('cloud-gate-status').textContent = emailLink
+        ? 'Digite o e-mail que recebeu o link.'
+        : 'Informe seu e-mail de edição para receber um link de entrada.'
+    } else {
+      $('cloud-gate-status').textContent = 'Entre com sua conta de edição.'
+    }
+    form.addEventListener('submit', async event => {
+      event.preventDefault()
+      enter.disabled = true
+      const email = emailField.value.trim().toLowerCase()
+      try {
+        if (editorEmailHash) {
+          if (!await validEditorEmail(email)) return fail('Este e-mail não tem acesso ao editor.')
+          if (emailLink) {
+            await openEmailLink(email)
+          } else {
+            await authModule.sendSignInLinkToEmail(auth, email, {url:cloudHome.href, handleCodeInApp:true})
+            try { localStorage.setItem(emailStorageKey, email) } catch {}
+            $('cloud-gate-status').textContent = 'Confira seu e-mail e abra o link de entrada.'
+          }
+        } else {
+          await authModule.signInWithEmailAndPassword(auth, email, $('cloud-password').value)
+          $('cloud-password').value = ''
+        }
+      } catch {
+        fail(editorEmailHash ? 'Não foi possível usar o link. Confira a caixa de entrada ou solicite um novo.' :
+          'Não foi possível entrar. Confira o e-mail e a senha.')
+      } finally {
+        enter.disabled = false
+      }
+    })
+    if (emailLink) {
+      let previousEmail
+      try { previousEmail = localStorage.getItem(emailStorageKey) } catch {}
+      if (previousEmail && await validEditorEmail(previousEmail)) {
+        emailField.value = previousEmail
+        form.requestSubmit()
+      }
+    }
+    authModule.onAuthStateChanged(auth, async user => {
+      if (!user) {
+        if (cloudDraft) location.reload()
+        return
+      }
+      if (editorEmailHash ? !user.emailVerified || !user.email || !await validEditorEmail(user.email) : user.uid !== ownerUid) {
+        await authModule.signOut(auth)
+        fail('Esta conta não tem acesso ao editor.')
+        return
+      }
+      try {
+        const ref = db.ref(database, root)
+        const snapshot = await db.get(ref)
+        cloudSaved = snapshot.val()
+        if (cloudSaved) loadCloudDraft(parseCloudState(cloudSaved.draft))
+        cloudDraft = {update: transaction => db.runTransaction(ref, transaction, {applyLocally:false})}
+        gate.close()
+        $('cloud-tools').hidden = false
+        lanStatus(cloudSaved?.token ? 'Salvo · repertório ao vivo' : 'Editor na nuvem')
+      } catch {
+        fail('Não foi possível carregar o editor. Confira as regras do Firebase e recarregue.')
+      }
+    })
+    $('cloud-signout').addEventListener('click', () => {
+      if ((cloudDirty || cloudWriting) && !confirm('Há alterações aguardando salvamento. Sair mesmo assim?')) return
+      authModule.signOut(auth)
+    })
+    $('cloud-share').addEventListener('click', () => {
+      showCloudInvite()
+      $('cloud-share-dialog').showModal()
+    })
+    $('cloud-publish').addEventListener('click', () => {
+      if (!activeEvent()) return
+      liveChange = {type:'publish', id:activeEvent().id}
+      queueCloudSave()
+    })
+    $('cloud-stop').addEventListener('click', () => {
+      liveChange = {type:'stop'}
+      queueCloudSave()
+    })
+    $('cloud-copy').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText($('cloud-link').value)
+        $('cloud-sharing-status').textContent = 'Link copiado.'
+      } catch {
+        $('cloud-link').select()
+      }
+    })
+    $('cloud-backup').addEventListener('change', async event => {
+      const files = Array.from(event.target.files)
+      event.target.value = ''
+      if (!files.length) return
+      try {
+        let draft
+        let catalog = []
+        for (const file of files) {
+          if (file.size > 12000000) throw new Error('O arquivo é grande demais.')
+          const content = await file.text()
+          const snapshot = /(<script type="application\/json" id="snapshot">)(.*?)(<\/script>)/s.exec(content)
+          const data = snapshot ? JSON.parse(snapshot[2]).state : JSON.parse(content)
+          if (data?.formato === 'cantos-catalogo-original-v1') catalog = data.musicas
+          else if (!draft) draft = data
+          else throw new Error('Selecione só um backup de eventos por vez.')
+        }
+        if (!draft && catalog.length) {
+          draft = {events:[{id:'advento', name:'Missa do 3º Domingo do Advento', index:0,
+            arrangements:{}, songIds:catalog.map(song => song.id)}], customSongs:[]}
+        }
+        if (!draft || !Array.isArray(draft.customSongs)) throw new Error('O arquivo precisa conter um backup de eventos.')
+        const songsById = new Map([...catalog, ...draft.customSongs].map(song => [song.id, song]))
+        const imported = parseCloudState(JSON.stringify({...draft, customSongs:[...songsById.values()]}))
+        if (!confirm('Restaurar ' + imported.events.length + ' evento(s) deste backup e substituir o repertório do editor?')) return
+        liveChange = {type:'stop'}
+        loadCloudDraft(imported)
+        queueCloudSave()
+      } catch (error) {
+        lanStatus('Falha ao importar: ' + error.message)
+      }
+    })
+    window.addEventListener('beforeunload', event => {
+      if (cloudDirty || cloudWriting) event.preventDefault()
+    })
+  } catch {
+    fail('Firebase indisponível. Verifique a configuração do projeto e a conexão.')
+  }
+}
+
+prepareAppearance()
+prepareNav()
+preparePractice()
+prepareEvents()
+preparePromptImport()
+if (cloud) startCloud()
+else prepareLan()
+if (lanSession.role === 'standalone') storeState()
+  </script>
+</body>
+</html>
