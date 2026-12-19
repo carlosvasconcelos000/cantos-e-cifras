@@ -55,7 +55,7 @@
     .masthead .menu-toggle{flex:none;display:grid;place-items:center;min-width:44px;min-height:44px}
     .hamburger{display:block;width:19px;height:13px;border-block:2px solid currentColor;position:relative}
     .hamburger::after{content:"";position:absolute;inset:calc(50% - 1px) 0 auto;height:2px;background:currentColor}
-    .lan-viewer .event-actions,.lan-viewer #export,.lan-viewer #edit-toggle,
+    .lan-viewer .event-actions,.lan-viewer #export,.lan-viewer:not(.shared-editing) #edit-toggle,
     .lan-viewer #complete-lyrics,.lan-viewer #complete-chart,.lan-viewer #empty-add-song{display:none}
     .layout{display:grid;grid-template-columns:248px minmax(0,1fr);align-items:start;gap:20px;padding-top:16px;padding-bottom:105px}
     .event-actions{display:flex;gap:6px;flex-wrap:wrap}
@@ -118,6 +118,15 @@
     #font-size{min-width:44px;text-align:center;font-size:.79rem;font-variant-numeric:tabular-nums}
     .button.primary,.button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
     .button.primary:hover,.button[aria-pressed=true]:hover{background:var(--accent-over)}
+    .shared-version{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:center;padding:5px 12px;border-bottom:1px solid var(--line);background:var(--panel-subtle)}
+    .shared-version .button{min-height:40px}
+    #version-history{display:flex;align-items:center;gap:7px;min-width:0;max-width:100%;overflow:hidden;background:transparent;text-align:start}
+    #version-history:disabled{opacity:1}
+    #shared-version-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    #shared-version-code{flex:none;color:var(--accent);font-size:.72rem;font-variant-numeric:tabular-nums}
+    #version-edit{flex:none;white-space:nowrap}
+    #version-choice{width:100%}
+    .focus-mode .shared-version{display:none}
     .score-body{padding:15px 30px 28px}
     .edit-tip{margin:0 0 23px;padding:10px 12px;border-radius:8px;background:var(--soft);font-size:.85rem}
     .stanza+.stanza{margin-top:23px}
@@ -284,6 +293,12 @@
           <p id="moment" class="moment"></p>
           <h1 id="song-title" tabindex="-1"></h1>
         </header>
+        <div class="shared-version" id="shared-version" hidden>
+          <button class="button" type="button" id="version-history" aria-haspopup="dialog" title="Escolher versão" aria-label="Escolher versão do repertório">
+            <span id="shared-version-code"></span><span id="shared-version-label"></span>
+          </button>
+          <button class="button" type="button" id="version-edit" disabled>Editar</button>
+        </div>
         <div class="controls" id="score-controls" aria-label="Controles da cifra">
           <div class="quick-tools">
             <button class="button" id="auto-scroll" type="button" aria-pressed="false" title="Rolagem automática">Rolar</button>
@@ -356,6 +371,26 @@
       </button>
     </div>
   </nav>
+  <dialog id="version-dialog" aria-labelledby="version-title">
+    <h2 id="version-title">Versões do repertório</h2>
+    <label class="dialog-field" for="version-choice">Versão exibida</label>
+    <select id="version-choice"></select>
+    <form method="dialog" class="form-actions"><button class="button">Fechar</button></form>
+  </dialog>
+  <dialog id="version-save-dialog" aria-labelledby="version-save-title">
+    <h2 id="version-save-title">Salvar versão</h2>
+    <form id="version-form">
+      <label class="dialog-field">Seu nome
+        <input id="version-author" type="text" autocomplete="name" maxlength="60" required>
+      </label>
+      <p id="version-error" class="form-error" role="alert" hidden></p>
+      <div class="form-actions">
+        <button class="button danger" id="version-discard" type="button">Descartar edição</button>
+        <button class="button" id="version-back" type="button">Voltar</button>
+        <button class="button primary" id="version-submit" type="submit">Salvar versão</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="workspace-menu" aria-labelledby="workspace-menu-title">
     <div class="workspace-heading">
       <h2 id="workspace-menu-title">Menu</h2>
@@ -1243,6 +1278,7 @@ document.addEventListener('visibilitychange', () => {
 })
 $('edit-toggle').addEventListener('click', () => {
   pauseScroll()
+  if (sharedEdit?.editing()) return sharedEdit.finish()
   editing = !editing
   drawScore()
 })
@@ -2637,6 +2673,302 @@ function prepareAppearance() {
   $('appearance-close').addEventListener('click', () => $('appearance-dialog').close())
   renderAppearance()
 }
+const editionKey = /^[A-Za-z0-9_-]{1,128}$/
+const editionLimit = 200000
+let sharedEdit = null
+
+function sharedEditionArrangements(raw, base) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('Versão inválida.')
+  const event = base.events[0]
+  const result = []
+  for (const id of event.songIds) {
+    if (!Object.hasOwn(raw, id)) continue
+    const opts = raw[id]
+    const song = dictionary.get(id)
+    if (!song || !opts || typeof opts !== 'object' || Array.isArray(opts) ||
+        !Number.isInteger(opts.shift) || opts.shift < 0 || opts.shift > 11 ||
+        !Number.isInteger(opts.capo) || opts.capo < 0 || opts.capo > 12 ||
+        (opts.key !== null && !majorKeys.includes(opts.key) && !minorKeys.includes(opts.key))) {
+      throw new Error('Ajustes da versão inválidos.')
+    }
+    const edits = []
+    for (const [lineId, text] of Object.entries(opts.edits || {})) {
+      if (!Object.hasOwn(song.lines, lineId)) continue
+      if (typeof text !== 'string' || text.length > 4000) throw new Error('Linha da versão inválida.')
+      const line = song.lines[lineId]
+      const parsed = parseEditableLine(text, line.lyrics)
+      if (parsed.error) throw new Error(parsed.error)
+      edits.push([lineId, {text, lyrics:parsed.lyrics, chords:parsed.chords.map(chord => ({...chord, shift:opts.shift}))}])
+    }
+    result.push([id, {key:opts.key, shift:opts.shift, capo:opts.capo, edits:Object.fromEntries(edits)}])
+  }
+  return Object.fromEntries(result)
+}
+
+function serializeSharedArrangement(event) {
+  const entries = event.songIds.flatMap(id => {
+    if (!Object.hasOwn(event.arrangements, id)) return []
+    const opts = event.arrangements[id]
+    const song = dictionary.get(id)
+    const edits = Object.fromEntries(Object.entries(opts.edits).map(([lineId]) =>
+      [lineId, formatEditableLine(song.lines[lineId], opts)]))
+    return [[id, {key:opts.key, shift:opts.shift, capo:opts.capo, edits}]]
+  })
+  // Accessing a song in reading mode creates its default settings on demand.
+  return JSON.stringify(Object.fromEntries(entries.filter(([id, opts]) => {
+    const song = dictionary.get(id)
+    return opts.key !== song.key || opts.shift || opts.capo !== (song.capo || 0) ||
+      Object.keys(opts.edits).length
+  })))
+}
+
+function prepareSharedEdit(db, database, owner, token, fail, liveRef) {
+  const box = $('shared-version')
+  const picker = $('version-dialog')
+  const saveDialog = $('version-save-dialog')
+  let ready = false
+  let base = null
+  let stateText = null
+  let eventId = null
+  let release = 'original'
+  let versionsRef = null
+  let unsubscribe = null
+  let versions = []
+  let chosen = 'latest'
+  let working = null
+  let sending = false
+
+  const baseVersion = () => ({id:'base', author:'Publicação original'})
+  const latest = () => versions.find(entry => entry.release === release) || baseVersion()
+  const selected = () => chosen === 'latest'
+    ? latest()
+    : versions.find(entry => entry.id === chosen) || baseVersion()
+  const label = entry => entry.at
+    ? entry.author + ' · ' + new Date(entry.at).toLocaleString('pt-BR', {dateStyle:'short', timeStyle:'short'})
+    : entry.author
+  const defaultStatus = 'Repertório compartilhado'
+
+  function showVersion() {
+    if (!base || working) return
+    let version = selected()
+    const incoming = structuredClone(base)
+    if (version.payload) {
+      // Validate against the owner's repertoire before accepting any guest data.
+      try {
+        const arrangements = sharedEditionArrangements(JSON.parse(version.payload), base)
+        incoming.events[0].arrangements = {...incoming.events[0].arrangements, ...arrangements}
+        for (const id of version.cleared || []) delete incoming.events[0].arrangements[id]
+      } catch {
+        version = baseVersion()
+        chosen = 'base'
+      }
+    }
+    applySharedRepertoire(incoming)
+    $('shared-version-label').textContent = label(version)
+    $('shared-version-label').title = label(version)
+    $('shared-version-code').textContent = version.id === 'base' ? 'Original' : '#' + version.id.slice(-6)
+  }
+
+  function fillVersions() {
+    const options = [new Option('Mais recente · ' + label(latest()), 'latest'),
+      new Option('Publicação original', 'base')]
+    for (const entry of versions) {
+      const previous = entry.release !== release ? ' · publicação anterior' : ''
+      options.push(new Option(label(entry) + ' · #' + entry.id.slice(-6) + previous, entry.id))
+    }
+    if (!options.some(option => option.value === chosen)) chosen = 'latest'
+    $('version-choice').replaceChildren(...options)
+    $('version-choice').value = chosen
+  }
+
+  function setWorking(value) {
+    editing = Boolean(value)
+    working = value
+    document.body.classList.toggle('shared-editing', editing)
+    $('version-edit').textContent = editing ? 'Concluir edição' : 'Editar'
+    $('version-history').disabled = editing
+    $('shared-version-code').textContent = editing ? 'Rascunho' : ''
+    if (editing) $('shared-version-label').textContent = 'Editando · ' + label(selected())
+    if (currentSong()) drawScore()
+  }
+
+  function discard() {
+    setWorking(null)
+    showVersion()
+  }
+
+  function unavailable() {
+    ready = false
+    base = null
+    stateText = null
+    setWorking(null)
+    unsubscribe?.()
+    unsubscribe = null
+    box.hidden = true
+    picker.close()
+    saveDialog.close()
+    applySharedRepertoire({events:[], customSongs:[]})
+    fail('Repertório indisponível neste link.')
+  }
+
+  function listenVersions(nextId) {
+    unsubscribe?.()
+    ready = false
+    versions = []
+    chosen = 'latest'
+    if (!editionKey.test(nextId)) return
+    versionsRef = db.ref(database, 'versoes/' + owner + '/' + token + '/' + nextId)
+    const recent = db.query(versionsRef, db.orderByChild('at'), db.limitToLast(30))
+    unsubscribe = db.onValue(recent, snapshot => {
+      const entries = []
+      snapshot.forEach(item => {
+        const value = item.val()
+        if (typeof value?.author !== 'string' || typeof value.payload !== 'string' ||
+            value.payload.length > editionLimit || !Number.isFinite(value.at)) return
+        try {
+          const version = JSON.parse(value.payload)
+          if (!version?.arrangements || !Array.isArray(version.cleared) ||
+              !version.cleared.every(id => base?.events[0].songIds.includes(id))) return
+          sharedEditionArrangements(version.arrangements, base)
+          entries.push({id:item.key, author:value.author, at:value.at, release:value.release,
+            payload:JSON.stringify(version.arrangements), cleared:version.cleared})
+        } catch { /* An invalid historical version is skipped. */ }
+      })
+      versions = entries.reverse()
+      ready = true
+      $('version-edit').disabled = sending
+      if (!working) showVersion()
+      if (picker.open) fillVersions()
+    }, () => {
+      ready = false
+      $('version-edit').disabled = true
+    })
+  }
+
+  function finish() {
+    if (!working || sending) return
+    $('version-error').hidden = true
+    $('version-author').value = ''
+    $('version-author').setCustomValidity('')
+    saveDialog.showModal()
+    $('version-author').focus()
+  }
+
+  $('version-history').addEventListener('click', () => {
+    fillVersions()
+    picker.showModal()
+  })
+  $('version-choice').addEventListener('change', event => {
+    chosen = event.target.value
+    showVersion()
+    picker.close()
+  })
+  $('version-edit').addEventListener('click', () => {
+    pauseScroll()
+    if (working) return finish()
+    if (!ready || !base || !currentSong()) return
+    // Reapply the selected version to drop personal practice adjustments.
+    showVersion()
+    setWorking({eventId, release, before:serializeSharedArrangement(activeEvent())})
+  })
+  $('version-discard').addEventListener('click', () => {
+    if (sending) return
+    saveDialog.close()
+    discard()
+  })
+  $('version-author').addEventListener('input', event => event.target.setCustomValidity(''))
+  saveDialog.addEventListener('cancel', event => {
+    if (sending) event.preventDefault()
+  })
+  $('version-form').addEventListener('submit', async event => {
+    event.preventDefault()
+    if (sending || !working || !base) return
+    const field = $('version-author')
+    const author = field.value.trim()
+    if (author.length < 2) {
+      field.setCustomValidity('Informe seu nome para salvar a versão.')
+      field.reportValidity()
+      return
+    }
+    const problem = $('version-error')
+    const warn = message => {
+      problem.textContent = message
+      problem.hidden = false
+    }
+    if (working.eventId !== eventId || working.release !== release || !ready) {
+      return warn('A publicação mudou. Descarte o rascunho e comece na versão atual.')
+    }
+    const serialized = serializeSharedArrangement(activeEvent())
+    if (serialized === working.before) return warn('Faça uma alteração na cifra antes de salvar.')
+    const arrangements = JSON.parse(serialized)
+    const cleared = Object.keys(base.events[0].arrangements).filter(id => !Object.hasOwn(arrangements, id))
+    const payload = JSON.stringify({arrangements, cleared})
+    if (new Blob([payload]).size > editionLimit) return warn('Esta versão é grande demais para salvar.')
+    sending = true
+    $('version-submit').disabled = true
+    $('version-discard').disabled = true
+    $('version-back').disabled = true
+    try {
+      const target = db.push(versionsRef)
+      await db.set(target, {author, payload, release, at:db.serverTimestamp()})
+      if (working && base) {
+        chosen = 'latest'
+        saveDialog.close()
+        discard()
+        lanStatus('Versão salva')
+      }
+    } catch {
+      warn('Não foi possível salvar a versão. As alterações continuam no rascunho.')
+    } finally {
+      sending = false
+      $('version-submit').disabled = false
+      $('version-discard').disabled = false
+      $('version-back').disabled = false
+    }
+  })
+  $('version-back').addEventListener('click', () => saveDialog.close())
+  window.addEventListener('beforeunload', event => {
+    if (working && currentSong() && working.before !== serializeSharedArrangement(activeEvent())) {
+      event.preventDefault()
+      event.returnValue = ''
+    }
+  })
+
+  db.onValue(liveRef, snapshot => {
+    if (!snapshot.exists()) return unavailable()
+    if (snapshot.val() === stateText) return
+    try {
+      const incoming = parseCloudState(snapshot.val())
+      const nextId = incoming.events[0]?.id
+      if (!nextId) return unavailable()
+      const changedEvent = eventId !== nextId
+      if (changedEvent && working) {
+        // A link can switch to a different event when the owner republishes.
+        saveDialog.close()
+        setWorking(null)
+      }
+      base = incoming
+      stateText = snapshot.val()
+      release = incoming.release || 'original'
+      if (!working) {
+        applySharedRepertoire(structuredClone(base))
+        showVersion()
+      }
+      if (changedEvent || !unsubscribe) {
+        eventId = nextId
+        listenVersions(nextId)
+      }
+      $('version-edit').disabled = !ready
+      box.hidden = false
+      lanStatus(defaultStatus)
+    } catch {
+      fail('O repertório recebido está inválido.')
+    }
+  }, unavailable)
+
+  return {finish, editing:() => Boolean(working)}
+}
+
 const cloud = lanSession.cloud
 const cloudParams = new URLSearchParams(location.search)
 const cloudHome = new URL("./",location.href)
@@ -2689,6 +3021,15 @@ function loadCloudDraft(value) {
   drawFontSize()
 }
 
+function publicArrangements(event) {
+  const included = new Set(event.songIds)
+  return Object.fromEntries(Object.entries(event.arrangements).filter(([id, opts]) => {
+    const song = dictionary.get(id)
+    return included.has(id) && (!song || opts.key !== song.key || opts.shift ||
+      opts.capo !== (song.capo || 0) || Object.keys(opts.edits || {}).length)
+  }).sort(([left], [right]) => left.localeCompare(right)))
+}
+
 function sharedCloudEvent(id) {
   const event = state.events.find(item => item.id === id)
   if (!event) return null
@@ -2697,7 +3038,7 @@ function sharedCloudEvent(id) {
     eventId:id,
     events:[{
       id, name:event.name, index:0, songIds:event.songIds,
-      arrangements:Object.fromEntries(Object.entries(event.arrangements).filter(([song]) => included.has(song)))
+      arrangements:publicArrangements(event)
     }],
     customSongs:state.customSongs.filter(song => included.has(song.id))
   })
@@ -2737,10 +3078,26 @@ async function writeCloud() {
   const shared = id ? sharedCloudEvent(id) : null
   const token = shared ? cloudSaved?.token ||
     crypto.randomUUID().replaceAll('-', '') : ''
+  let publicRelease = 'original'
+  let liveValue = shared
+  if (token) {
+    const previous = cloudSaved?.live?.[token]
+    const published = previous ? JSON.parse(previous) : null
+    if (published) {
+      delete published.release
+      published.events[0].arrangements = publicArrangements(published.events[0])
+    }
+    if (previous && JSON.stringify(published) === shared) {
+      publicRelease = cloudSaved.publicRelease || 'original'
+    } else {
+      publicRelease = crypto.randomUUID().replaceAll('-', '')
+    }
+    liveValue = JSON.stringify({...JSON.parse(shared), release:publicRelease})
+  }
   const next = {
     revision:revision + 1,
     draft:JSON.stringify(state),
-    ...(token ? {token, publishedId:id, live:{[token]:shared}} : {})
+    ...(token ? {token, publishedId:id, publicRelease, live:{[token]:liveValue}} : {})
   }
   let retry = 450
   try {
@@ -2809,18 +3166,8 @@ async function startCloud() {
       db.onValue(db.ref(database, '.info/connected'), snapshot => {
         if (!snapshot.val()) lanStatus('Conectando ao repertório…')
       })
-      db.onValue(db.ref(database, root + '/live/' + token), snapshot => {
-        try {
-          applySharedRepertoire(snapshot.exists()
-            ? parseCloudState(snapshot.val()) : {events:[], customSongs:[]})
-          lanStatus(snapshot.exists() ? 'Acompanhando ao vivo · leitura' : 'Repertório indisponível neste link.')
-        } catch {
-          fail('O repertório recebido está inválido.')
-        }
-      }, () => {
-        applySharedRepertoire({events:[], customSongs:[]})
-        fail('Repertório indisponível neste link.')
-      })
+      sharedEdit = prepareSharedEdit(db, database, ownerUid || 'editor', token, fail,
+        db.ref(database, root + '/live/' + token))
       return
     }
 
