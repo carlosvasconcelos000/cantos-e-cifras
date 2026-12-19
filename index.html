@@ -17,6 +17,9 @@
       --danger:#9e2839;--danger-soft:#fff0f1;--danger-fill:#a02d3f;
       --shadow:0 2px 7px #1737410c,0 12px 24px #17374108;
       --score-ink:#18282e;--chord:#125d5d;--unit:20px;
+      --score-background:var(--paper);
+      --score-font:system-ui,-apple-system,sans-serif;
+      --chord-font:ui-monospace,Consolas,monospace;
       font-family:system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg)
     }
     :root[data-theme="escuro"]{
@@ -35,6 +38,12 @@
     :root[data-theme="escuro"][data-palette="ambar"]{--score-ink:#f8ede0;--chord:#ffc47a}
     :root[data-theme="escuro"][data-palette="azul"]{--score-ink:#e4edff;--chord:#9bc3ff}
     :root[data-theme="escuro"][data-palette="verde"]{--score-ink:#e2f4e7;--chord:#8edeb0}
+    :root[data-palette="vinho"]{--score-ink:#392430;--chord:#812650}
+    :root[data-palette="violeta"]{--score-ink:#2e2444;--chord:#62398b}
+    :root[data-palette="alto-contraste"]{--score-ink:#131820;--chord:#054066}
+    :root[data-theme="escuro"][data-palette="vinho"]{--score-ink:#faecf2;--chord:#ff9fc2}
+    :root[data-theme="escuro"][data-palette="violeta"]{--score-ink:#f2ecff;--chord:#cfb1ff}
+    :root[data-theme="escuro"][data-palette="alto-contraste"]{--score-ink:#fff;--chord:#ffe263}
     *,*::before,*::after{box-sizing:border-box}
     body{margin:0}
     button,select,input,textarea{font:inherit;color:inherit}
@@ -127,13 +136,13 @@
     #version-edit{flex:none;white-space:nowrap}
     #version-choice{width:100%}
     .focus-mode .shared-version{display:none}
-    .score-body{padding:15px 30px 28px}
+    .score-body{padding:15px 30px 28px;background:var(--score-background)}
     .edit-tip{margin:0 0 23px;padding:10px 12px;border-radius:8px;background:var(--soft);font-size:.85rem}
     .stanza+.stanza{margin-top:23px}
-    .stanza h2{margin:0 0 8px;color:var(--muted);font-size:.72rem;font-weight:750;letter-spacing:.065em;text-transform:uppercase}
-    .stanza.refrain h2{color:var(--accent)}
+    .stanza h2{margin:0 0 8px;color:var(--score-ink);font-size:.72rem;font-weight:750;letter-spacing:.065em;text-transform:uppercase}
+    .stanza.refrain h2{color:var(--chord)}
     .line{display:flex;align-items:start;gap:6px;margin:1px 0;min-width:0}
-    .lyric{color:var(--score-ink);display:flex;align-items:end;flex-wrap:wrap;min-width:0;column-gap:0;row-gap:2px;font-size:calc(var(--unit) * var(--score-scale,1));line-height:1.34}
+    .lyric{color:var(--score-ink);display:flex;align-items:end;flex-wrap:wrap;min-width:0;column-gap:0;row-gap:2px;font:calc(var(--unit) * var(--score-scale,1))/1.34 var(--score-font)}
     .word{display:inline-flex;align-items:end;flex-wrap:wrap;max-width:100%}
     .pair{display:inline-grid;grid-template-columns:minmax(0,max-content);grid-template-rows:minmax(1.07em,auto) auto;align-items:end;justify-items:start;max-width:100%}
     .pair.space-gap{grid-template-columns:minmax(0,max-content) max-content}
@@ -143,10 +152,10 @@
     .letters{grid-row:2;min-height:1.34em;white-space:pre}
     .editing .letters{cursor:crosshair}
     .editing .letter:hover{background:var(--soft)}
-    .chords{grid-row:1;display:flex;align-items:center;flex-wrap:wrap;gap:.20em;font:750 .79em/1.02 ui-monospace,Consolas,monospace;color:var(--chord);padding-right:.19em}
+    .chords{grid-row:1;display:flex;align-items:center;flex-wrap:wrap;gap:.20em;font:750 .79em/1.02 var(--chord-font);color:var(--chord);padding-right:.19em}
     .chord{font:inherit;color:inherit;border:0;background:none;padding:1px 0;white-space:nowrap;text-align:left}
-    button.chord{padding:2px 3px;border-radius:4px;background:var(--panel-subtle)}
-    button.chord:hover{background:var(--soft)}
+    button.chord{padding:2px 3px;border-radius:4px;background:var(--score-background)}
+    button.chord:hover{background:color-mix(in srgb,var(--chord) 9%,var(--score-background))}
     .line-edit{flex:none;width:32px;height:32px;border:1px solid var(--line);border-radius:7px;background:var(--panel-subtle);color:var(--accent);padding:0;font-size:1.05rem}
     .line-edit:hover{background:var(--soft)}
     .sources{border-top:1px solid var(--line);padding:15px 30px 18px;font-size:.84rem;color:var(--muted)}
@@ -168,7 +177,7 @@
     dialog::backdrop{background:var(--overlay)}
     dialog h2{margin:0 0 13px;font-size:1.35rem;font-weight:760;letter-spacing:-.025em}
     dialog label{font-weight:700;font-size:.83rem}
-    .line-preview{padding:10px;background:var(--soft);border-radius:8px;min-height:46px}
+    .line-preview{padding:10px;background:var(--score-background);border:1px solid var(--line);border-radius:8px;min-height:46px}
     .line-entry{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:space-between;align-items:center;margin:12px 0 6px}
     dialog textarea{display:block;width:100%;font:1rem/1.5 ui-monospace,monospace;border-radius:8px;border:1px solid var(--field-border);padding:9px;background:var(--field);resize:vertical}
     .dialog-field{display:grid;gap:5px;margin:10px 0;min-width:0}
@@ -201,12 +210,22 @@
     .form-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end;margin-top:15px}
     .form-help,.form-error{margin:6px 0 0;color:var(--muted);font-size:.78rem}
     .form-error{color:var(--danger)}
-    #appearance-dialog{width:min(430px,100% - 24px)}
+    #appearance-dialog{width:min(480px,100% - 24px)}
+    #appearance-dialog select{min-width:0;width:100%;min-height:44px;padding-inline:8px 22px;text-overflow:ellipsis}
+    #appearance-dialog .button{min-height:44px}
     .themes{display:flex;gap:6px}
     .themes .button{flex:1}
-    .palette-preview{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:13px 15px;margin-top:14px}
-    .palette-preview strong{display:block;font:750 .88rem ui-monospace,monospace;color:var(--chord)}
-    .palette-preview span{display:block;font-size:1.18rem;color:var(--score-ink);margin-top:4px}
+    .appearance-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .appearance-grid .dialog-field{margin:0}
+    .appearance-more{margin-top:12px;border-top:1px solid var(--line);padding-top:9px}
+    .appearance-more summary{cursor:pointer;font-size:.84rem;font-weight:700;min-height:36px;align-content:center}
+    .appearance-colors input[type=color]{padding:4px;min-height:44px;cursor:pointer}
+    .appearance-preview{margin:12px 0 0;padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:12px}
+    .appearance-preview figcaption{padding:2px 5px 5px;color:var(--ink);font-size:.72rem;font-weight:700}
+    .palette-preview{background:var(--score-background);border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+    .palette-preview strong{display:block;font:750 .93rem/1.2 var(--chord-font);color:var(--chord);white-space:pre-wrap}
+    .palette-preview span{display:block;font:1.15rem/1.3 var(--score-font);color:var(--score-ink);margin-top:4px}
+    #appearance-contrast{background:var(--paper);color:var(--danger);border-radius:6px;padding:5px}
     .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
     @media(max-width:770px){
       .shell{width:calc(100% - 28px)}
@@ -243,12 +262,12 @@
       #song-dialog .dialog-field{margin:7px 0}
       #song-dialog .dialog-divider{margin:10px 0}
     }
-    body.focus-mode{background:var(--paper);touch-action:manipulation}
+    body.focus-mode{background:var(--score-background);touch-action:manipulation}
     .focus-mode .masthead,.focus-mode .repertoire,
     .focus-mode .score-head,.focus-mode .controls,.focus-mode .sources,.focus-mode .score-credits,
     .focus-mode .offline-note,.focus-mode .pager{display:none}
     .focus-mode .layout{display:block;width:min(900px,100%);padding:0}
-    .focus-mode .panel{border:0;border-radius:0;box-shadow:none}
+    .focus-mode .panel{border:0;border-radius:0;box-shadow:none;background:var(--score-background)}
     .focus-mode .score-body{padding:max(14px,env(safe-area-inset-top)) clamp(14px,4vw,32px) max(28px,env(safe-area-inset-bottom))}
     .focus-mode #score:focus{outline:none}
   
@@ -577,20 +596,66 @@
         <button class="button" id="theme-dark" type="button" aria-pressed="false">Escuro</button>
       </div>
     </div>
-    <div class="dialog-field">
-      <label for="reading-palette">Cores da letra e dos acordes</label>
-      <select id="reading-palette">
-        <option value="neutra">Neutra</option>
-        <option value="ambar">Âmbar</option>
-        <option value="azul">Azul</option>
-        <option value="verde">Verde</option>
-      </select>
+    <div class="appearance-grid">
+      <label class="dialog-field">Fonte da letra
+        <select id="reading-font">
+          <option value="sistema">Sistema</option>
+          <option value="atkinson">Atkinson</option>
+          <option value="barlow">Barlow</option>
+          <option value="serifada">Serifada</option>
+          <option value="mono">Monoespaçada</option>
+        </select>
+      </label>
+      <label class="dialog-field">Letra e acordes
+        <select id="reading-palette">
+          <option value="neutra">Neutra</option>
+          <option value="ambar">Âmbar</option>
+          <option value="azul">Azul</option>
+          <option value="verde">Verde</option>
+          <option value="vinho">Vinho</option>
+          <option value="violeta">Violeta</option>
+          <option value="alto-contraste">Alto contraste</option>
+          <option value="personalizada" disabled hidden>Personalizada</option>
+        </select>
+      </label>
+      <label class="dialog-field">Fundo
+        <select id="reading-background">
+          <option value="padrao">Do tema</option>
+          <option value="papel">Papel</option>
+          <option value="cinza">Cinza</option>
+          <option value="azul">Azul</option>
+          <option value="musgo">Musgo</option>
+          <option value="solido">Branco / Preto</option>
+          <option value="personalizado" disabled hidden>Personalizado</option>
+        </select>
+      </label>
+      <label class="dialog-field">Fonte dos acordes
+        <select id="reading-chord-font">
+          <option value="mono">Monoespaçada</option>
+          <option value="letra">Igual à letra</option>
+          <option value="sistema">Sistema</option>
+        </select>
+      </label>
     </div>
-    <div class="palette-preview" aria-label="Prévia das cores">
-      <strong>D &nbsp; G &nbsp; A7</strong>
-      <span>Letra da música</span>
-    </div>
+    <details class="appearance-more" id="appearance-more">
+      <summary>Cores personalizadas</summary>
+      <div class="appearance-grid appearance-colors">
+        <label class="dialog-field">Fundo da tela<input type="color" id="reading-screen-color"></label>
+        <label class="dialog-field">Fundo da cifra<input type="color" id="reading-score-color"></label>
+        <label class="dialog-field">Cor da letra<input type="color" id="reading-ink-color"></label>
+        <label class="dialog-field">Cor dos acordes<input type="color" id="reading-chord-color"></label>
+      </div>
+    </details>
+    <figure class="appearance-preview">
+      <figcaption>Prévia da cifra</figcaption>
+      <div class="palette-preview">
+        <strong>D    G    A7</strong>
+        <span>Cantemos juntos ao Senhor</span>
+      </div>
+      <p id="appearance-contrast" class="form-help" role="status" hidden></p>
+    </figure>
     <div class="form-actions">
+      <button class="button" id="appearance-reset" type="button">Restaurar tema</button>
       <button class="button primary" id="appearance-close" type="button">Concluir</button>
     </div>
   </dialog>
@@ -2619,16 +2684,38 @@ function prepareLan() {
 function prepareAppearance() {
   const preferenceKey = 'cantos-missa/aparencia-v1'
   const themes = {claro:'theme-light', escuro:'theme-dark'}
-  const paletteField = $('reading-palette')
-  const validPalettes = new Set([...paletteField.options].map(option => option.value))
+  const fonts = {
+    sistema:{family:'system-ui,-apple-system,sans-serif'},
+    atkinson:{family:'"Atkinson Hyperlegible",Verdana,sans-serif', download:'Atkinson+Hyperlegible:wght@400;700'},
+    barlow:{family:'"Barlow Semi Condensed","Arial Narrow",sans-serif', download:'Barlow+Semi+Condensed:wght@400;700'},
+    serifada:{family:'Georgia,"Times New Roman",serif'},
+    mono:{family:'ui-monospace,Consolas,monospace'}
+  }
+  const installedFonts = new Set()
+  const backgrounds = {
+    claro:{papel:['#f1e7d5','#fff5e3'],cinza:['#eaedf3','#f7f8fa'],azul:['#dfedf8','#edf6ff'],
+      musgo:['#e4eddf','#f0f6ec'],solido:['#ffffff','#ffffff']},
+    escuro:{papel:['#211812','#302219'],cinza:['#121418','#23262e'],azul:['#0c192d','#142842'],
+      musgo:['#111f17','#1c3025'],solido:['#000000','#000000']}
+  }
+  const fields = {
+    font:$('reading-font'), chordFont:$('reading-chord-font'), palette:$('reading-palette'),
+    background:$('reading-background')
+  }
+  const colorFields = {
+    screen:[$('reading-screen-color'), '--bg'], score:[$('reading-score-color'), '--score-background'],
+    ink:[$('reading-ink-color'), '--score-ink'], chord:[$('reading-chord-color'), '--chord']
+  }
+  const defaultProfile = {font:'sistema', chordFont:'mono', palette:'neutra', background:'padrao'}
+  const root = document.documentElement
+  const themeColor = document.querySelector('meta[name="theme-color"]')
+  const contrast = $('appearance-contrast')
+  const colorPattern = /^#[0-9a-f]{6}$/i
   const previous = readPreferences()
   const appearance = {
-    theme:previous.theme === 'claro' || previous.theme === 'escuro' ? previous.theme
-      : matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro',
-    palettes:{
-      claro:validPalettes.has(previous.palettes?.claro) ? previous.palettes.claro : 'neutra',
-      escuro:validPalettes.has(previous.palettes?.escuro) ? previous.palettes.escuro : 'neutra'
-    }
+    theme:Object.hasOwn(themes, previous.theme) ? previous.theme :
+      matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro',
+    profiles:{claro:readProfile('claro'), escuro:readProfile('escuro')}
   }
 
   function readPreferences() {
@@ -2639,15 +2726,82 @@ function prepareAppearance() {
     }
   }
 
+  function readProfile(theme) {
+    const saved = previous.profiles?.[theme] || {palette:previous.palettes?.[theme]}
+    const profile = {...defaultProfile, colors:{}}
+    for (const [key, field] of Object.entries(fields)) {
+      if ([...field.options].some(option => !option.disabled && option.value === saved[key])) {
+        profile[key] = saved[key]
+      }
+    }
+    for (const key of Object.keys(colorFields)) {
+      const color = saved.colors?.[key]
+      if (typeof color === 'string' && colorPattern.test(color)) profile.colors[key] = color
+    }
+    return profile
+  }
+
+  function loadFont(name) {
+    const {download} = fonts[name]
+    if (!download || installedFonts.has(name)) return
+    const link = document.createElement('link')
+    link.rel = 'stylesheet'
+    link.href = 'https://fonts.googleapis.com/css2?family=' + download + '&display=swap'
+    document.head.append(link)
+    installedFonts.add(name)
+  }
+
+  function luminance(color) {
+    const rgb = [1,3,5].map(index => {
+      const value = parseInt(color.slice(index,index+2),16) / 255
+      return value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4
+    })
+    return .2126 * rgb[0] + .7152 * rgb[1] + .0722 * rgb[2]
+  }
+
+  function updateContrast(colors) {
+    const background = luminance(colors.score)
+    const weak = [['letra', colors.ink], ['acordes', colors.chord]].filter(([, color]) => {
+      const foreground = luminance(color)
+      return (Math.max(background, foreground) + .05) / (Math.min(background, foreground) + .05) < 4.5
+    }).map(([name]) => name)
+    contrast.hidden = !weak.length
+    contrast.textContent = weak.length === 2 ? 'Pouco contraste entre a cifra e o fundo.' :
+      weak.length ? 'Pouco contraste entre ' + (weak[0] === 'letra' ? 'a letra' : 'os acordes') + ' e o fundo.' : ''
+  }
+
   function renderAppearance() {
-    const {theme, palettes} = appearance
-    document.documentElement.dataset.theme = theme
-    document.documentElement.dataset.palette = palettes[theme]
-    document.querySelector('meta[name="theme-color"]').content = theme === 'escuro' ? '#0e161b' : '#edf3f4'
+    const {theme, profiles} = appearance
+    const profile = profiles[theme]
+    const {font, chordFont, palette, background, colors} = profile
+    root.dataset.theme = theme
+    root.dataset.palette = palette
+    const [screen, score] = backgrounds[theme][background] || []
+    const overrides = {screen, score, ...colors}
+    for (const [key, [, property]] of Object.entries(colorFields)) {
+      const color = overrides[key]
+      if (color) root.style.setProperty(property, color)
+      else root.style.removeProperty(property)
+    }
+    loadFont(font)
+    root.style.setProperty('--score-font', fonts[font].family)
+    root.style.setProperty('--chord-font', fonts[chordFont === 'letra' ? font : chordFont].family)
+    const style = getComputedStyle(root)
+    const activeColors = {}
+    for (const [key, [field, property]] of Object.entries(colorFields)) {
+      const computed = style.getPropertyValue(property).trim()
+      const expanded = computed.replace(/^#([0-9a-f])([0-9a-f])([0-9a-f])$/i, '#$1$1$2$2$3$3')
+      activeColors[key] = colorPattern.test(expanded) ? expanded : '#ffffff'
+      if (field.value !== activeColors[key]) field.value = activeColors[key]
+    }
+    themeColor.content = activeColors.screen
+    updateContrast(activeColors)
     for (const [name, id] of Object.entries(themes)) {
       $(id).setAttribute('aria-pressed', String(name === theme))
     }
-    paletteField.value = palettes[theme]
+    for (const [key, field] of Object.entries(fields)) field.value = profile[key]
+    if (colors.screen || colors.score) fields.background.value = 'personalizado'
+    if (colors.ink || colors.chord) fields.palette.value = 'personalizada'
   }
 
   function updateAppearance() {
@@ -2665,8 +2819,23 @@ function prepareAppearance() {
       updateAppearance()
     })
   }
-  paletteField.addEventListener('change', () => {
-    appearance.palettes[appearance.theme] = paletteField.value
+  const presetColors = {palette:['ink','chord'], background:['screen','score']}
+  for (const [key, field] of Object.entries(fields)) {
+    field.addEventListener('change', () => {
+      const profile = appearance.profiles[appearance.theme]
+      profile[key] = field.value
+      for (const color of presetColors[key] || []) delete profile.colors[color]
+      updateAppearance()
+    })
+  }
+  for (const [key, [field]] of Object.entries(colorFields)) {
+    field.addEventListener('input', () => {
+      appearance.profiles[appearance.theme].colors[key] = field.value
+      updateAppearance()
+    })
+  }
+  $('appearance-reset').addEventListener('click', () => {
+    appearance.profiles[appearance.theme] = {...defaultProfile, colors:{}}
     updateAppearance()
   })
   $('appearance-open').addEventListener('click', () => $('appearance-dialog').showModal())
