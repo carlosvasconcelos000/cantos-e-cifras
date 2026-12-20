@@ -103,6 +103,9 @@
     .score-credits .button{min-height:32px;padding:3px 8px}
     .controls{--toolbar-inline:30px;position:sticky;top:0;z-index:2;background:var(--paper);border-bottom:1px solid var(--line);padding:6px var(--toolbar-inline)}
     .controls:has(.score-settings[open]){position:relative}
+    .capo-notice{width:fit-content;margin:7px 0 1px;padding:5px 10px;border-radius:7px;background:var(--accent);color:var(--on-accent);font-size:.9rem;font-weight:750}
+    .controls.without-score > :not(.capo-notice){display:none}
+    .controls.without-score .capo-notice{margin:0}
     .quick-tools{display:flex;gap:6px;position:absolute;top:6px;inset-inline-start:var(--toolbar-inline)}
     .quick-tools .button,.score-settings summary{min-height:44px;white-space:nowrap}
     .score-settings summary{display:flex;align-items:center;gap:8px;margin-inline-start:auto;list-style:none;width:max-content}
@@ -111,7 +114,7 @@
     .score-settings[open] summary::after{transform:rotate(225deg);margin:3px 2px 0}
     .score-settings-body{display:flex;flex-wrap:wrap;align-items:end;gap:10px 16px;margin-top:7px;padding:10px 0 4px;border-top:1px solid var(--line)}
     .score-settings-body :is(.button,select){min-height:44px}
-    .lyrics-only :is(.chord-settings,.list-key){display:none}
+    .lyrics-only :is(.chord-settings,.list-key,.capo-notice){display:none}
     .control-label{display:block;margin-bottom:4px;font-size:.73rem;font-weight:700;color:var(--muted)}
     .control-inline{display:flex;gap:4px;align-items:center}
     .button,select{min-height:39px;border:1px solid var(--field-border);border-radius:9px;background:var(--field);padding:6px 10px;font-size:.86rem;font-weight:650}
@@ -274,6 +277,9 @@
     .focus-mode .masthead,.focus-mode .repertoire,
     .focus-mode .score-head,.focus-mode .controls,.focus-mode .sources,.focus-mode .score-credits,
     .focus-mode .offline-note,.focus-mode .pager{display:none}
+    .focus-mode:not(.lyrics-only) .controls:has(.capo-notice:not([hidden])){display:block;position:sticky;padding:max(7px,env(safe-area-inset-top)) clamp(14px,4vw,32px) 7px;background:var(--score-background)}
+    .focus-mode .controls > :not(.capo-notice){display:none}
+    .focus-mode .capo-notice{margin:0}
     .focus-mode .layout{display:block;width:min(900px,100%);padding:0}
     .focus-mode .panel{border:0;border-radius:0;box-shadow:none;background:var(--score-background)}
     .focus-mode .score-body{padding:max(14px,env(safe-area-inset-top)) clamp(14px,4vw,32px) max(28px,env(safe-area-inset-bottom))}
@@ -361,6 +367,7 @@
               <button class="button" id="edit-toggle" type="button" aria-pressed="false">Editar acordes</button>
             </div>
           </details>
+          <p class="capo-notice" id="capo-notice" role="status" hidden></p>
         </div>
         <div class="score-body">
           <p class="edit-tip" id="edit-tip" hidden>Toque numa linha para editar seus acordes.</p>
@@ -1040,8 +1047,12 @@ function toggleScroll() {
   setScrollStatus(true, 'Rolagem automática ativada.')
 }
 
+function readingInset() {
+  return Math.max(0, $('score-controls').getBoundingClientRect().bottom)
+}
+
 function readingAnchor() {
-  const inset = focusStart ? 0 : Math.max(0, document.querySelector('.controls').getBoundingClientRect().bottom)
+  const inset = readingInset()
   for (const line of $('score').querySelectorAll('[data-line]')) {
     const bounds = line.getBoundingClientRect()
     if (bounds.bottom > inset) return {id:line.dataset.line, offset:bounds.top - inset}
@@ -1063,7 +1074,7 @@ function enterFocus() {
   $('focus-hint').hidden = false
   $('score').setAttribute('aria-describedby', 'focus-hint')
   if (editing) drawScore()
-  keepReadingAnchor(anchor, 0)
+  keepReadingAnchor(anchor, readingInset())
   focusStart.focusTop = window.scrollY
   $('score').focus({preventScroll:true})
 }
@@ -1082,7 +1093,7 @@ function leaveFocus() {
   if (samePosition) {
     window.scrollTo({top:start.normalTop, behavior:'instant'})
   } else {
-    keepReadingAnchor(anchor, document.querySelector('.controls').offsetHeight)
+    keepReadingAnchor(anchor, $('score-controls').offsetHeight)
   }
   document.getSelection()?.removeAllRanges()
   $('focus-toggle').focus({preventScroll:true})
@@ -1140,6 +1151,10 @@ function drawKey() {
   $('down').disabled = !opts.key
   $('up').disabled = !opts.key
   $('key-label').textContent = opts.capo ? 'Forma dos acordes' : 'Tom'
+  const notice = $('capo-notice')
+  notice.hidden = !opts.capo
+  const noticeText = opts.capo ? 'Capotraste na ' + opts.capo + 'ª casa' : ''
+  if (notice.textContent !== noticeText) notice.textContent = noticeText
   const sounding = $('sounding')
   sounding.hidden = !opts.capo || !opts.key
   if (!sounding.hidden) {
@@ -1223,15 +1238,19 @@ function drawLine(line, opts, onlyLyrics) {
 }
 
 function drawScore() {
-  const opts = settings()
+  const song = currentSong()
+  const opts = settings(song)
   const score = $('score')
   const onlyLyrics = lyricsOnly && !canEditScore()
+  const controls = $('score-controls')
+  controls.classList.toggle('without-score', !song.parts.length)
+  controls.hidden = !song.parts.length && (onlyLyrics || !opts.capo)
   document.body.classList.toggle('lyrics-only', onlyLyrics)
   $('lyrics-toggle').setAttribute('aria-pressed', String(onlyLyrics))
   $('lyrics-toggle').disabled = editing
   score.classList.toggle('editing', canEditScore())
   score.replaceChildren()
-  for (const part of currentSong().parts) {
+  for (const part of song.parts) {
     const stanza = make('section', /^(Refrão|Resposta)/.test(part.title) ? 'stanza refrain' : 'stanza')
     for (const line of part.lines) {
       const rendered = drawLine(line, opts, onlyLyrics)
@@ -1241,7 +1260,7 @@ function drawScore() {
     if (part.title) stanza.prepend(make('h2', '', part.title))
     score.append(stanza)
   }
-  if (onlyLyrics && currentSong().parts.length && !score.hasChildNodes()) {
+  if (onlyLyrics && song.parts.length && !score.hasChildNodes()) {
     score.append(make('p', 'form-help', 'A letra deste canto ainda não foi incluída.'))
   }
   $('edit-tip').hidden = !canEditScore()
@@ -1302,7 +1321,6 @@ function drawSong() {
     : song.sources?.length
     ? 'Abra a fonte abaixo ou cole uma cifra para usar nesta tela.'
     : 'Cole a letra ou a cifra para usar nesta tela.'
-  $('score-controls').hidden = !song.parts.length
   drawKey()
   drawScore()
   drawNav()
@@ -1361,7 +1379,7 @@ $('lyrics-toggle').addEventListener('click', () => {
   lyricsOnly = !lyricsOnly
   try { localStorage.setItem(lyricsPreferenceKey, String(lyricsOnly)) } catch {}
   drawScore()
-  keepReadingAnchor(anchor, Math.max(0, $('score-controls').getBoundingClientRect().bottom))
+  keepReadingAnchor(anchor, readingInset())
 })
 $('scroll-speed').addEventListener('change', () => {
   state.scrollSpeed = Number($('scroll-speed').value)
